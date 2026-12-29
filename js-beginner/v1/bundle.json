@@ -3,100 +3,347 @@
   "manifest": {
     "id": "js-beginner",
     "title": "JavaScript Fundamentals",
-    "subtitle": "Predict JS behavior, avoid classic coercion and reference bugs, update the DOM safely, and wire responsive events — built with active-learning labs from javascript.info.",
+    "subtitle": "Start from your first \"Hello, world!\" and build step-by-step mastery over variables, logic, functions, objects, arrays, safe DOM updates, and browser events (adapted from javascript.info).",
     "category": "JavaScript",
     "difficulty": "Beginner",
     "version": 1,
-    "module_count": 3,
-    "lesson_count": 9,
-    "estimated_minutes": 45,
+    "module_count": 6,
+    "lesson_count": 18,
+    "estimated_minutes": 65,
     "storage_path": "js-beginner/v1/bundle.json",
     "bundle_sha256": "",
     "accent_hex": "#F9E2AF"
   },
   "modules": [
     {
-      "id": "mod-jsb-syntax",
+      "id": "mod-jsb-first-steps",
       "order_index": 0,
-      "title": "Bindings, Coercion & Functions",
-      "description": "Diagnose const/let mutation bugs, predict short-circuit & nullish fallbacks, and write concise arrow functions without syntax traps.",
+      "title": "First Contact With JavaScript",
+      "description": "Run your first JavaScript program, read statements and comments fluently, and opt into modern strict mode.",
       "lessons": [
         {
-          "id": "jsb-strict-vars",
+          "id": "jsb-hello-world",
           "order_index": 0,
-          "title": "Const Bindings vs. Mutation",
-          "estimated_minutes": 5,
-          "xp_reward": 25,
+          "title": "Hello, World!",
+          "estimated_minutes": 3,
+          "xp_reward": 15,
           "steps": [
             {
               "type": "concept_card",
-              "id": "jb1-s1",
-              "title": "Bindings Are Labels, Not Frozen Values",
-              "body_markdown": "Many beginners assume `const` freezes data forever. It doesn't: **`const` only locks the label** so you can't point it at a different value.\n\nIf a `const` label points to an object, you can still mutate its properties. Default to `const`; reach for `let` only when you plan to reassign.",
-              "visual_preview": "const user = { score: 0 };\nuser.score = 10;  // OK: property mutated\nuser = {};        // TypeError: binding reassigned",
-              "key_takeaway": "`const` locks the binding, not the object behind it — and `\"use strict\"` turns accidental undeclared globals into immediate errors."
-            },
-            {
-              "type": "multiple_choice",
-              "id": "jb1-s2",
-              "prompt": "Predict what happens when this snippet runs in strict mode.",
-              "code_snippet": "const player = { hearts: 5 };\nplayer.hearts -= 1;\nconsole.log(player.hearts);",
-              "options": [
-                "Prints 4 — `const` allows mutating properties of the object",
-                "Throws TypeError — `const` makes objects deeply immutable",
-                "Prints 5 — mutation is silently ignored in strict mode",
-                "Throws ReferenceError before reaching console.log"
-              ],
-              "correct_index": 0,
-              "hint": "Ask whether `player` itself is being reassigned, or a property inside it.",
-              "explanation": "It prints `4`. `const` forbids `player = ...`, not changing `player.hearts`. A common misconception is confusing `const` with `Object.freeze()`."
+              "id": "jf1-s1",
+              "title": "Where JavaScript Runs",
+              "body_markdown": "Browsers run JavaScript placed inside a **`<script>`** tag (or linked via `<script src=\"app.js\"></script>`).\n\nTo print output to the developer console, call **`console.log(...)`** with text wrapped in quotes.",
+              "visual_preview": "<script>\n  console.log(\"Hello, world!\");\n</script>",
+              "key_takeaway": "Open DevTools → Console in any browser to run JavaScript and inspect `console.log()` output."
             },
             {
               "type": "fill_in_blank",
-              "id": "jb1-s3",
-              "prompt": "Choose the binding keyword for a loop counter that must be reassigned each turn.",
-              "template_segments": ["", " retries = 0;\nwhile (retries < 3) retries++;"],
-              "blanks": [{ "id": "kw", "answer": "let" }],
-              "word_bank": ["const", "let", "var", "static"],
-              "hint": "You need block scope AND permission to reassign the label.",
-              "explanation": "`let` permits reassignment while keeping block scope. `const` throws `TypeError` on `retries++`, and `var` leaks outside blocks."
+              "id": "jf1-s2",
+              "prompt": "Print `\"Hello, world!\"` to the developer console.",
+              "template_segments": ["console.", "(\"Hello, world!\");"],
+              "blanks": [{ "id": "fn", "answer": "log" }],
+              "word_bank": ["log", "print", "echo", "show"],
+              "hint": "Three-letter method on `console` for standard output.",
+              "explanation": "`console.log()` prints values to the browser or Node.js console without interrupting the page like `alert()` does."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jf1-s3",
+              "prompt": "How do you load an external file named `app.js` into an HTML page?",
+              "code_snippet": "<!-- Attach app.js -->",
+              "options": [
+                "<script src=\"app.js\"></script>",
+                "<script href=\"app.js\"></script>",
+                "<js link=\"app.js\" />",
+                "<link src=\"app.js\">"
+              ],
+              "correct_index": 0,
+              "hint": "External scripts use the same attribute as `<img>` for their file path.",
+              "explanation": "`<script src=\"app.js\"></script>` loads and runs the external file. Note that `<script>` requires a closing `</script>` tag."
             }
           ]
         },
         {
-          "id": "jsb-operators-logic",
+          "id": "jsb-code-structure",
           "order_index": 1,
-          "title": "Falsy Traps & Nullish Guards",
-          "estimated_minutes": 5,
-          "xp_reward": 25,
+          "title": "Statements, Semicolons & Comments",
+          "estimated_minutes": 3,
+          "xp_reward": 15,
           "steps": [
             {
-              "type": "multiple_choice",
-              "id": "jb2-s1",
-              "prompt": "Spot the bug before learning the fix: a player has `0` lives left. What does `lives || 5` display?",
-              "code_snippet": "const lives = 0;\nconst shown = lives || 5;\nconsole.log(shown);",
-              "options": [
-                "0 — because `lives` is already defined",
-                "5 — because `||` treats `0` as falsy and replaces it",
-                "false — because `||` returns a boolean",
-                "undefined — because `0` has no value"
-              ],
-              "correct_index": 1,
-              "hint": "In JavaScript, `||` returns the operand value itself — and tests truthiness, not existence.",
-              "explanation": "`||` logs `5` because `0`, `\"\"`, and `false` are all falsy! Unlike some languages, JS `||` returns the winning operand rather than a boolean."
+              "type": "concept_card",
+              "id": "jf2-s1",
+              "title": "How JavaScript Reads Your Lines",
+              "body_markdown": "A program is a sequence of **statements** (commands), usually separated by semicolons `;`. JavaScript often inserts missing semicolons automatically, though explicit `;` avoids rare line-break bugs.\n\nUse **`//`** for single-line comments and **`/* ... */`** for multi-line comments that explain *why*, not *what*.",
+              "visual_preview": "// Greet the learner\nconsole.log(\"Hi\");\nconsole.log(\"Welcome\");",
+              "key_takeaway": "Write explicit semicolons and concise `//` comments so your intent is unambiguous to both humans and the parser."
             },
             {
+              "type": "order_blocks",
+              "id": "jf2-s2",
+              "prompt": "Arrange the script so it logs \"One\", then \"Two\", with a comment above.",
+              "blocks": [
+                { "id": "b_open", "text": "<script>" },
+                { "id": "b_cmt", "text": "  // Print two steps in order" },
+                { "id": "b_1", "text": "  console.log(\"One\");" },
+                { "id": "b_2", "text": "  console.log(\"Two\"); </script>" }
+              ],
+              "correct_order": ["b_open", "b_cmt", "b_1", "b_2"],
+              "hint": "Start with the opening `<script>` tag, then the comment, then the statements in sequence.",
+              "explanation": "JavaScript executes statements top-to-bottom and skips comments completely."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jf2-s3",
+              "prompt": "Which syntax writes a single-line comment in JavaScript?",
+              "code_snippet": "_____ explain why this step matters",
+              "options": ["//", "#", "--", "<!--"],
+              "correct_index": 0,
+              "hint": "Same as C, Java, and Rust.",
+              "explanation": "`//` starts a single-line comment in JavaScript; `#` is used in Python/shell scripts, and `<!--` is HTML."
+            }
+          ]
+        },
+        {
+          "id": "jsb-use-strict",
+          "order_index": 2,
+          "title": "Modern Mode: `\"use strict\"`",
+          "estimated_minutes": 3,
+          "xp_reward": 15,
+          "steps": [
+            {
               "type": "concept_card",
-              "id": "jb2-s2",
-              "title": "Strict Checks (`===`) & Nullish Fallback (`??`)",
-              "body_markdown": "Replace `||` with **nullish coalescing (`??`)** when `0`, `\"\"`, or `false` are valid inputs: `??` only falls back for **`null` or `undefined`**.\n\nPair it with **strict equality (`===`)** so JavaScript stops coercing `\"\" == false` into `true`.",
-              "visual_preview": "0 || 5   // 5 (bug for valid zero!)\n0 ?? 5   // 0 (only null/undefined trigger fallback)",
-              "key_takeaway": "Use `??` for defaults when zero or empty strings are legitimate values, and `===` to block silent coercion."
+              "id": "jf3-s1",
+              "title": "Catch Silent Mistakes Early",
+              "body_markdown": "Placing **`\"use strict\";`** at the very top of a script opts into strict mode, turning silent legacy bugs (like misspelling a variable name on assignment) into loud errors.\n\nModern ES **modules** and **classes** enable strict mode automatically.",
+              "visual_preview": "\"use strict\";\n// Now undeclared typos throw ReferenceError immediately",
+              "key_takeaway": "`\"use strict\";` must be at the top of a script or function — placing code above it disables it."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jf3-s2",
+              "prompt": "Why did `\"use strict\";` fail to activate in this file?",
+              "code_snippet": "console.log(\"boot\");\n\"use strict\";",
+              "options": [
+                "It must appear before any executable statements at the top of the file",
+                "It must use single quotes instead of double quotes",
+                "It only works inside `if` blocks",
+                "`console.log` disables strict mode permanently"
+              ],
+              "correct_index": 0,
+              "hint": "Look at the line order.",
+              "explanation": "Strict mode only activates when `\"use strict\";` is the very first directive (only comments may precede it)."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jf3-s3",
+              "prompt": "Complete the directive that enables modern strict checking.",
+              "template_segments": ["\"use ", "\";"],
+              "blanks": [{ "id": "kw", "answer": "strict" }],
+              "word_bank": ["strict", "modern", "safe", "es6"],
+              "hint": "Prevents sloppy legacy behaviors like accidental globals.",
+              "explanation": "`\"use strict\";` enforces safer semantics and gives clearer runtime errors while learning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsb-vars-types",
+      "order_index": 1,
+      "title": "Variables & Data Types",
+      "description": "Store data cleanly with `let` and `const`, distinguish numbers/strings/booleans, and handle `null` vs. `undefined` accurately.",
+      "lessons": [
+        {
+          "id": "jsb-let-const",
+          "order_index": 0,
+          "title": "Variables: `let` vs. `const`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jv1-s1",
+              "title": "Named Boxes for Values",
+              "body_markdown": "A variable stores a value under a clear name:\n- Use **`const`** when the label should never be reassigned.\n- Use **`let`** when you plan to reassign it later (like a score or counter).\n- Avoid legacy `var`, which leaks out of `if`/loop blocks.",
+              "visual_preview": "const app = \"Brain\";\nlet score = 0;\nscore = 10; // OK with let",
+              "key_takeaway": "Default to `const`; switch to `let` only when reassignment is actually needed."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jv1-s2",
+              "prompt": "Declare `retries` so it can be incremented later in the script.",
+              "template_segments": ["", " retries = 0;\nretries = 1;"],
+              "blanks": [{ "id": "kw", "answer": "let" }],
+              "word_bank": ["const", "let", "var", "new"],
+              "hint": "Which modern keyword allows reassigning the variable?",
+              "explanation": "`let` allows reassignment while keeping block scope. Using `const` here would throw a `TypeError` on `retries = 1`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jv1-s3",
+              "prompt": "What happens if you reassign a `const` variable?",
+              "code_snippet": "const tax = 0.08;\ntax = 0.1;",
+              "options": [
+                "Throws TypeError at runtime",
+                "Updates `tax` silently to 0.1",
+                "Keeps `tax` as 0.08 with no error",
+                "Converts `tax` into a string"
+              ],
+              "correct_index": 0,
+              "hint": "`const` guards against accidental reassignment.",
+              "explanation": "Reassigning a `const` binding always throws a `TypeError: Assignment to constant variable`."
+            }
+          ]
+        },
+        {
+          "id": "jsb-primitives",
+          "order_index": 1,
+          "title": "Numbers, Strings & Booleans",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jv2-s1",
+              "title": "Everyday Primitive Types",
+              "body_markdown": "JavaScript values carry their own type:\n- **`number`**: integers & decimals (`42`, `3.14`), plus `Infinity` and `NaN`.\n- **`string`**: text in `\"...\"`, `'...'`, or **backticks `` `...` ``** for `${expr}` interpolation.\n- **`boolean`**: `true` or `false`.",
+              "visual_preview": "const name = \"Ada\";\nconsole.log(`Hello, ${name}!`); // Hello, Ada!",
+              "key_takeaway": "Template literals (backticks) embed expressions directly via `${...}` without messy `+` concatenation."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jv2-s2",
+              "prompt": "What does `console.log(\"Hi, ${name}\")` print when `name = \"Ada\"`?",
+              "code_snippet": "const name = \"Ada\";\nconsole.log(\"Hi, ${name}\");",
+              "options": [
+                "Hi, Ada",
+                "Hi, ${name} — double quotes do NOT interpolate `${...}`",
+                "SyntaxError",
+                "Hi, undefined"
+              ],
+              "correct_index": 1,
+              "hint": "Check which quote character is used around the string.",
+              "explanation": "Only backtick template literals (`` `Hi, ${name}` ``) evaluate `${...}`. Regular single or double quotes print it literally."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jv2-s3",
+              "prompt": "Embed `count` inside a template literal string.",
+              "template_segments": ["const msg = `Items: ", "{count}`;"],
+              "blanks": [{ "id": "sym", "answer": "$" }],
+              "word_bank": ["$", "#", "%", "@"],
+              "hint": "Same symbol used in shell variables inside double quotes.",
+              "explanation": "Inside backticks, `${expr}` evaluates any JavaScript expression and inserts its string form."
+            }
+          ]
+        },
+        {
+          "id": "jsb-null-undefined",
+          "order_index": 2,
+          "title": "`null`, `undefined` & `typeof`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jv3-s1",
+              "title": "Two Ways to Say 'Nothing'",
+              "body_markdown": "- **`undefined`**: a variable was declared without a value assigned yet.\n- **`null`**: you *intentionally* set a value to 'empty / unknown.'\n\nUse **`typeof x`** to inspect a value's type string — remembering one famous quirk: `typeof null` returns `\"object\"`.",
+              "visual_preview": "let user;          // undefined (not assigned)\nlet winner = null; // null (explicitly empty)",
+              "key_takeaway": "Always check for `null` using `x === null`, never `typeof x === \"null\"`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jv3-s2",
+              "prompt": "What does `typeof null` evaluate to?",
+              "code_snippet": "console.log(typeof null);",
+              "options": ["\"null\"", "\"undefined\"", "\"object\"", "\"boolean\""],
+              "correct_index": 2,
+              "hint": "It's a famous legacy quirk preserved for web compatibility.",
+              "explanation": "`typeof null` returns `\"object\"` due to a bug from JS's earliest version. Always test `value === null` directly."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jv3-s3",
+              "prompt": "Inspect the runtime type of `score`.",
+              "template_segments": ["console.log(", " score);"],
+              "blanks": [{ "id": "op", "answer": "typeof" }],
+              "word_bank": ["typeof", "type", "class", "is"],
+              "hint": "Single lowercase JavaScript operator returning a type string.",
+              "explanation": "`typeof 42` returns `\"number\"`, `typeof \"hi\"` returns `\"string\"`, and `typeof undefined` returns `\"undefined\"`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsb-ops-logic",
+      "order_index": 2,
+      "title": "Operators, Comparisons & Logic",
+      "description": "Avoid implicit type coercion with `===`, combine boolean guards cleanly, and set safe defaults with `??`.",
+      "lessons": [
+        {
+          "id": "jsb-comparisons",
+          "order_index": 0,
+          "title": "Strict (`===`) vs. Loose (`==`)",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jo1-s1",
+              "title": "Don't Let JS Guess Your Types",
+              "body_markdown": "Loose equality **`==`** converts differing types before comparing (`\"5\" == 5` and `\"\" == false` are both `true`).\n\n**Strict equality (`===`)** compares **both value and type** with zero conversion — so `\"5\" === 5` is safely `false`.",
+              "visual_preview": "\"\" == false   // true  (surprising coercion!)\n\"\" === false  // false (different types)",
+              "key_takeaway": "Default to `===` and `!==` so subtle type bugs never slip past comparisons."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jo1-s2",
+              "prompt": "Predict the output of these two comparisons.",
+              "code_snippet": "console.log(\"0\" == 0, \"0\" === 0);",
+              "options": [
+                "true true",
+                "true false",
+                "false false",
+                "false true"
+              ],
+              "correct_index": 1,
+              "hint": "Only one of them converts `\"0\"` into the number `0`.",
+              "explanation": "`\"0\" == 0` coerces the string to a number (`true`), while `\"0\" === 0` sees string vs. number and returns `false`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jo1-s3",
+              "prompt": "Use strict equality to confirm `role` is the string `\"admin\"`.",
+              "template_segments": ["if (role ", " \"admin\") openPanel();"],
+              "blanks": [{ "id": "op", "answer": "===" }],
+              "word_bank": ["===", "==", "=", "!=="],
+              "hint": "Three equals signs compare both value and type.",
+              "explanation": "`===` avoids unexpected coercion. A single `=` would accidentally *assign* `\"admin\"` instead of comparing!"
+            }
+          ]
+        },
+        {
+          "id": "jsb-logical-ops",
+          "order_index": 1,
+          "title": "Logical Guards (`&&`, `||`, `!`)",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jo2-s1",
+              "title": "Combining Conditions",
+              "body_markdown": "Combine boolean checks with three operators:\n- **`&&` (AND):** true only when **both** sides hold.\n- **`||` (OR):** true when **at least one** side holds.\n- **`!` (NOT):** flips `true` ↔ `false`.\n\nBoth `&&` and `||` **short-circuit**, stopping as soon as the outcome is decided.",
+              "visual_preview": "const canEnter = isSignedIn && !isBanned;",
+              "key_takeaway": "`!` flips truthiness, so `isSignedIn && !isBanned` reads like plain English."
             },
             {
               "type": "interactive_diagram",
-              "id": "jb2-s3",
-              "prompt": "Build the access rule `isSignedIn && !isBanned` (`A && !B`). Toggle inputs so access is granted (`OUT = 1`).",
+              "id": "jo2-s2",
+              "prompt": "Test the guard `isSignedIn && !isBanned` (`A && !B`). Flip inputs so access is granted (`OUT = 1`).",
               "diagram": {
                 "kind": "logic_circuit",
                 "nodes": [
@@ -118,55 +365,127 @@
                 "target_outputs": [{ "node_id": "out", "expected": true }]
               },
               "goal_description": "Grant access: set OUT = 1.",
-              "hint": "Look at what the inverter expects from B so both wires entering AND are 1.",
-              "explanation": "`A && !B` short-circuits to `false` if `A` is false, and only outputs `true` when signed in (`A = 1`) and not banned (`B = 0`)."
+              "hint": "Both wires entering the AND gate must carry `1`.",
+              "explanation": "Setting `A = 1` (signed in) and `B = 0` (not banned) makes `NOT(B) = 1`, lighting up `OUT = 1`."
             },
             {
-              "type": "fill_in_blank",
-              "id": "jb2-s4",
-              "prompt": "Fix the fallback so `0` stays `0` while `null`/`undefined` become `5`.",
-              "template_segments": ["const shown = lives ", " 5;"],
-              "blanks": [{ "id": "op", "answer": "??" }],
-              "word_bank": ["||", "??", "&&", "==="],
-              "hint": "Which operator ignores `0`, `false`, and `\"\"` and only catches nullish values?",
-              "explanation": "`??` checks strictly for `null` or `undefined`, eliminating the classic `0 || default` bug."
+              "type": "multiple_choice",
+              "id": "jo2-s3",
+              "prompt": "What does `console.log(!\"hello\")` print?",
+              "code_snippet": "console.log(!\"hello\");",
+              "options": ["false", "true", "\"\"", "TypeError"],
+              "correct_index": 0,
+              "hint": "Any non-empty string is truthy before `!` flips it.",
+              "explanation": "`\"hello\"` is truthy, so `!\"hello\"` converts it to boolean and negates it to `false`."
             }
           ]
         },
         {
-          "id": "jsb-control-functions",
+          "id": "jsb-nullish",
           "order_index": 2,
-          "title": "Arrow Functions & Object Return Trap",
-          "estimated_minutes": 5,
+          "title": "Safe Defaults With `??`",
+          "estimated_minutes": 4,
           "xp_reward": 25,
           "steps": [
             {
+              "type": "multiple_choice",
+              "id": "jo3-s1",
+              "prompt": "Spot the bug: a player has `0` lives left. What does `lives || 5` display?",
+              "code_snippet": "const lives = 0;\nconsole.log(lives || 5);",
+              "options": [
+                "0 — because `lives` is defined",
+                "5 — because `||` treats `0` as falsy and replaces it",
+                "false — because `||` returns a boolean",
+                "undefined — because `0` is empty"
+              ],
+              "correct_index": 1,
+              "hint": "Remember that `||` returns the winning operand and treats `0`, `\"\"`, and `false` as falsy.",
+              "explanation": "`||` logs `5` even though `0` is a valid number of lives! That's why modern JS introduced `??`."
+            },
+            {
               "type": "concept_card",
-              "id": "jb3-s1",
-              "title": "When `{` Means a Block, Not an Object",
-              "body_markdown": "Arrow functions return the right-hand expression implicitly when written without braces: `x => x * 2`.\n\nBut if you write `() => { ok: true }`, JS assumes `{` opens a **function body**, not an object literal — so you must wrap returned object literals in parentheses: **`() => ({ ok: true })`**.",
-              "visual_preview": "() => { ok: true }    // returns undefined!\n() => ({ ok: true })  // returns { ok: true }",
-              "key_takeaway": "Wrap implicit object returns in `(...)`, and use `for...of` to loop cleanly over values instead of keys."
+              "id": "jo3-s2",
+              "title": "Nullish Coalescing (`??`)",
+              "body_markdown": "**`a ?? b`** returns `a` unless `a` is **`null` or `undefined`** — preserving legitimate falsy values like `0`, `\"\"`, and `false`.",
+              "visual_preview": "0 ?? 5          // 0\nnull ?? 5       // 5\nundefined ?? 5  // 5",
+              "key_takeaway": "Use `??` for default numbers, flags, or empty strings; reserve `||` for truly boolean fallbacks."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jo3-s3",
+              "prompt": "Fix the fallback so `0` stays `0`, while `null` becomes `5`.",
+              "template_segments": ["const shown = lives ", " 5;"],
+              "blanks": [{ "id": "op", "answer": "??" }],
+              "word_bank": ["||", "??", "&&", "==="],
+              "hint": "Only triggers on `null` or `undefined`.",
+              "explanation": "`lives ?? 5` keeps `0` intact while protecting against missing values."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsb-flow-funcs",
+      "order_index": 3,
+      "title": "Control Flow & Functions",
+      "description": "Branch clearly with `if/else`, repeat work with `for...of`, and write arrow functions without the object-return trap.",
+      "lessons": [
+        {
+          "id": "jsb-conditionals",
+          "order_index": 0,
+          "title": "Branching: `if/else` & Ternary",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jc1-s1",
+              "title": "Choosing One Path",
+              "body_markdown": "Use **`if / else if / else`** for multi-step decisions. For short value choices, the **ternary operator** (`cond ? a : b`) evaluates directly to one of two expressions.",
+              "visual_preview": "const label = score >= 50 ? \"Pass\" : \"Retry\";",
+              "key_takeaway": "Keep ternaries short and readable — switch to `if/else` instead of nesting multiple ternaries."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jc1-s2",
+              "prompt": "Pick `\"Pass\"` when `score >= 60`, otherwise `\"Retry\"`.",
+              "template_segments": ["const status = score >= 60 ", " \"Pass\" : \"Retry\";"],
+              "blanks": [{ "id": "op", "answer": "?" }],
+              "word_bank": ["?", "??", "&&", "=>"],
+              "hint": "First symbol of the ternary operator `cond _ a : b`.",
+              "explanation": "The ternary `condition ? whenTrue : whenFalse` returns an expression directly without needing `let`."
             },
             {
               "type": "multiple_choice",
-              "id": "jb3-s2",
-              "prompt": "Why does mapping `[1, 2]` with `n => { val: n }` produce `[undefined, undefined]`?",
-              "code_snippet": "const rows = [1, 2].map(n => { val: n });\nconsole.log(rows);",
-              "options": [
-                "`map` cannot return objects, only primitives",
-                "JS parses `{ val: n }` as a code block with label `val:` and no `return`",
-                "Arrow functions lose scope inside `map`",
-                "Object shorthand requires `val: val` inside callbacks"
-              ],
+              "id": "jc1-s3",
+              "prompt": "Which value is logged?",
+              "code_snippet": "const n = 5;\nconst out = n > 10 ? \"big\" : n > 3 ? \"med\" : \"small\";\nconsole.log(out);",
+              "options": ["\"big\"", "\"med\"", "\"small\"", "undefined"],
               "correct_index": 1,
-              "hint": "Compare how the parser reads `{` immediately after `=>` versus after `(`.",
-              "explanation": "Braces right after `=>` always start a statement block. Wrapping in `({ val: n })` forces expression parsing."
+              "hint": "Evaluate the first condition, then step into its false branch.",
+              "explanation": "`5 > 10` is `false`, so JS evaluates `5 > 3 ? \"med\" : \"small\"`, returning `\"med\"`."
+            }
+          ]
+        },
+        {
+          "id": "jsb-loops",
+          "order_index": 1,
+          "title": "Loops: `while`, `for` & `for...of`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jc2-s1",
+              "title": "Repeating Work Cleanly",
+              "body_markdown": "Use **`for...of`** to iterate cleanly over list values, classic `for (let i = 0; i < n; i++)` when you need the index, and `while` when looping until a condition flips.\n\nUse `break` to stop early and `continue` to skip to the next turn.",
+              "visual_preview": "for (const price of [4, 9, 12]) {\n  total += price;\n}",
+              "key_takeaway": "`for...of` reads values directly and avoids off-by-one index bugs."
             },
             {
               "type": "order_blocks",
-              "id": "jb3-s3",
-              "prompt": "Order the lines of a clean function that totals only positive prices.",
+              "id": "jc2-s2",
+              "prompt": "Order the lines of a function summing only positive prices.",
               "blocks": [
                 { "id": "b_sig", "text": "function sumPositive(prices) {" },
                 { "id": "b_acc", "text": "  let total = 0;" },
@@ -174,95 +493,189 @@
                 { "id": "b_ret", "text": "  return total; }" }
               ],
               "correct_order": ["b_sig", "b_acc", "b_loop", "b_ret"],
-              "hint": "Follow data flow: declare parameter → initialize accumulator → iterate → return result.",
-              "explanation": "Putting `let total = 0` before the `for...of` loop avoids resetting it on every item, and returning after the loop yields the final sum."
+              "hint": "Declare `total` once outside the loop, accumulate inside, return after.",
+              "explanation": "Initializing `total` before the loop preserves the running sum across iterations."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jc2-s3",
+              "prompt": "Which keyword skips just the **current** iteration and jumps to the next item in a loop?",
+              "code_snippet": "if (item < 0) _____;\nprocess(item);",
+              "options": ["continue", "break", "return", "skip"],
+              "correct_index": 0,
+              "hint": "`break` exits the whole loop; this only skips one turn.",
+              "explanation": "`continue` jumps straight to the next iteration without running `process(item)` for negative values."
+            }
+          ]
+        },
+        {
+          "id": "jsb-functions-arrows",
+          "order_index": 2,
+          "title": "Functions & Arrow Object Trap",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jc3-s1",
+              "title": "Reusable Logic & Concise Arrows",
+              "body_markdown": "Functions package logic with inputs and a return value. **Arrow functions** (`const double = x => x * 2`) return implicitly when there are no curly braces.\n\n**Trap:** `() => { ok: true }` opens a **code block**, not an object! Wrap object literals in parentheses: **`() => ({ ok: true })`**.",
+              "visual_preview": "const bad  = () => { ok: true };   // returns undefined!\nconst good = () => ({ ok: true }); // returns { ok: true }",
+              "key_takeaway": "Wrap implicit object returns in `(...)` so JS parses an expression, not a statement block."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jc3-s2",
+              "prompt": "What does `[1, 2].map(n => { val: n })` return?",
+              "code_snippet": "console.log([1, 2].map(n => { val: n }));",
+              "options": [
+                "[{ val: 1 }, { val: 2 }]",
+                "[undefined, undefined]",
+                "[1, 2]",
+                "SyntaxError"
+              ],
+              "correct_index": 1,
+              "hint": "Braces directly after `=>` start a function body with no `return`.",
+              "explanation": "JS parses `val:` as a label inside a block and returns `undefined` for each element. Fix with `n => ({ val: n })`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jc3-s3",
+              "prompt": "Return the sum `a + b` from a block-body function.",
+              "template_segments": ["function add(a, b) {\n  ", " a + b;\n}"],
+              "blanks": [{ "id": "kw", "answer": "return" }],
+              "word_bank": ["return", "yield", "echo", "output"],
+              "hint": "Without this keyword, block-body functions return `undefined`.",
+              "explanation": "Explicit `return` hands the computed value back to the caller."
             }
           ]
         }
       ]
     },
     {
-      "id": "mod-jsb-objects",
-      "order_index": 1,
-      "title": "References, Arrays & Immutable Data",
-      "description": "Prevent accidental shared-reference mutations, sort numbers reliably, and unpack/serialize JSON safely.",
+      "id": "mod-jsb-objects-arrays",
+      "order_index": 4,
+      "title": "Objects, Arrays & JSON",
+      "description": "Prevent shared-reference mutation bugs, read nested data safely with `?.`, sort numbers accurately, and parse JSON cleanly.",
       "lessons": [
         {
-          "id": "jsb-objects-this",
+          "id": "jsb-objects-refs",
           "order_index": 0,
-          "title": "Shared References & Safe Chaining",
-          "estimated_minutes": 5,
+          "title": "`const` Objects & Shared References",
+          "estimated_minutes": 4,
           "xp_reward": 25,
           "steps": [
             {
               "type": "multiple_choice",
-              "id": "jb4-s1",
-              "prompt": "Predict `original.count` after editing `copy`.",
-              "code_snippet": "const original = { count: 1 };\nconst copy = original;\ncopy.count = 99;\nconsole.log(original.count);",
+              "id": "ja1-s1",
+              "prompt": "Now that you know `const`, objects, and `console.log`, predict what this logs:",
+              "code_snippet": "const a = { hearts: 5 };\nconst b = a;\nb.hearts -= 1;\nconsole.log(a.hearts);",
               "options": [
-                "1 — `copy` is an independent clone of `original`",
-                "99 — both variables point to the same object in memory",
-                "Throws TypeError because `original` is `const`",
-                "undefined — assigning `copy` moves ownership out of `original`"
+                "5 — `b` is a separate copy of `a`",
+                "4 — `a` and `b` share the exact same object in memory",
+                "Throws TypeError — `const` freezes objects",
+                "undefined — assigning `b` moves the object"
               ],
               "correct_index": 1,
-              "hint": "Ask whether `=` duplicates an object or copies the address pointing to it.",
-              "explanation": "It logs `99`. Unlike primitives (copied by value), JS objects are copied **by reference**. A common misconception is expecting `=` to clone them."
+              "hint": "`=` copies the *reference* (address) to an object, not its contents.",
+              "explanation": "It prints `4`. `const` only locks the binding `a`, and assigning `b = a` points both labels at the same heap object."
             },
             {
               "type": "concept_card",
-              "id": "jb4-s2",
-              "title": "Clone Intentionally, Read Safely",
-              "body_markdown": "To copy an object instead of sharing it, use shallow spread **`{ ...obj }`** (top level only) or **`structuredClone(obj)`** for nested objects.\n\nWhen traversing API data that might omit nested fields, guard with **optional chaining (`?.`)** so missing intermediates evaluate to `undefined` instead of crashing.",
-              "visual_preview": "const safe = structuredClone(original); // deep copy\nconst city = user?.address?.city ?? \"N/A\";",
-              "key_takeaway": "`{ ...obj }` only copies one level deep; nested objects remain shared unless you deep-clone."
+              "id": "ja1-s2",
+              "title": "Bindings vs. References",
+              "body_markdown": "Primitives (`5`, `\"hi\"`) are copied **by value**. Objects are copied **by reference** — so mutating `b.hearts` updates `a.hearts` too.\n\nAnd `const` only prevents reassigning the label (`a = {}`), not modifying properties inside the object.",
+              "visual_preview": "a ──┐\n    ▼ { hearts: 4 }\nb ──┘",
+              "key_takeaway": "To make an independent copy, clone intentionally rather than assigning `const b = a`."
             },
             {
               "type": "fill_in_blank",
-              "id": "jb4-s3",
-              "prompt": "Prevent a `TypeError` when `user.profile` might be `undefined`.",
-              "template_segments": ["const avatar = user.profile", ".avatarUrl;"],
-              "blanks": [{ "id": "op", "answer": "?." }],
-              "word_bank": ["?.", "??", "&&", "."],
-              "hint": "Short-circuits property lookup when the left side is nullish.",
-              "explanation": "`?.` returns `undefined` safely instead of throwing `Cannot read properties of undefined`. Use `??` afterward to supply a default."
+              "id": "ja1-s3",
+              "prompt": "Create a shallow copy of `user` while updating `score` to `10`.",
+              "template_segments": ["const next = { ", "user, score: 10 };"],
+              "blanks": [{ "id": "op", "answer": "..." }],
+              "word_bank": ["...", "*", "&", "copy "],
+              "hint": "Three-dot spread syntax copies top-level properties into a new object.",
+              "explanation": "`{ ...user, score: 10 }` builds a brand-new object without mutating the original `user`."
             }
           ]
         },
         {
-          "id": "jsb-arrays-methods",
+          "id": "jsb-optional-chaining",
           "order_index": 1,
-          "title": "Array Pipelines & The `.sort()` Trap",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "title": "Optional Chaining (`?.`) & Cloning",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "jb5-s1",
-              "title": "Two Traps in `.sort()`",
-              "body_markdown": "Use `.map()`, `.filter()`, and `.reduce()` to transform arrays **without mutating** the original.\n\nWatch `.sort()`: without a comparator, it **mutates in place** AND converts items to **strings** (`\"10\" < \"2\"`)! Pass `(a, b) => a - b` for numeric order, or use `.toSorted(...)` to keep the original untouched.",
-              "visual_preview": "[10, 2, 1].sort();                // [1, 10, 2] (string sort!)\n[10, 2, 1].toSorted((a,b) => a-b); // [1, 2, 10] (immutable)",
-              "key_takeaway": "Default `.sort()` is lexicographic and mutating — always supply a comparator for numbers."
+              "id": "ja2-s1",
+              "title": "Read Deep Data Without Crashing",
+              "body_markdown": "Spread `{ ...obj }` only copies **one level deep** — nested objects stay shared! Use **`structuredClone(obj)`** for a true deep copy.\n\nWhen reading optional API fields, **`?.`** returns `undefined` instead of throwing `TypeError` when an intermediate property is nullish.",
+              "visual_preview": "const city = user?.address?.city ?? \"Unknown\";",
+              "key_takeaway": "Pair `?.` (safe read) with `??` (safe default) to handle missing nested API fields cleanly."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ja2-s2",
+              "prompt": "Safely read `avatarUrl` when `user.profile` may be `null`.",
+              "template_segments": ["const pic = user.profile", ".avatarUrl;"],
+              "blanks": [{ "id": "op", "answer": "?." }],
+              "word_bank": ["?.", "??", "&&", "."],
+              "hint": "Short-circuits property lookup when the left side is nullish.",
+              "explanation": "`?.` prevents `Cannot read properties of null` and evaluates cleanly to `undefined`."
             },
             {
               "type": "multiple_choice",
-              "id": "jb5-s2",
-              "prompt": "What are `orig` and `res` after running this code?",
-              "code_snippet": "const orig = [10, 2, 1];\nconst res = orig.sort();\nconsole.log(orig, res);",
+              "id": "ja2-s3",
+              "prompt": "Which creates an **independent deep copy** of nested objects?",
+              "code_snippet": "const nested = { meta: { tags: [\"js\"] } };",
               "options": [
-                "orig = [10, 2, 1], res = [1, 2, 10]",
-                "orig = [1, 10, 2], res = [1, 10, 2]",
-                "orig = [1, 2, 10], res = [1, 2, 10]",
-                "orig = [10, 2, 1], res = [1, 10, 2]"
+                "const copy = nested;",
+                "const copy = { ...nested };",
+                "const copy = structuredClone(nested);",
+                "const copy = Object.assign({}, nested);"
+              ],
+              "correct_index": 2,
+              "hint": "Spread and `Object.assign` only copy the top level.",
+              "explanation": "`structuredClone()` deeply clones nested objects and arrays so mutating `copy.meta.tags` leaves `nested` untouched."
+            }
+          ]
+        },
+        {
+          "id": "jsb-arrays-sort",
+          "order_index": 2,
+          "title": "Arrays, `.map` & The `.sort()` Trap",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ja3-s1",
+              "title": "Transform Cleanly, Sort Numerically",
+              "body_markdown": "`.map()` transforms each item and `.filter()` keeps matches — both return a **new** array.\n\n**Watch `.sort()`:** without a comparator, it mutates in place AND sorts **as strings** (`\"10\" < \"2\"`). Pass `(a, b) => a - b` (or use `.toSorted()` to avoid mutation).",
+              "visual_preview": "[10, 2, 1].sort();                 // [1, 10, 2]\n[10, 2, 1].toSorted((a,b) => a-b); // [1, 2, 10]",
+              "key_takeaway": "Always supply a numeric comparator when sorting numbers in JavaScript."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ja3-s2",
+              "prompt": "What are `nums` and `out` after `const out = nums.sort();`?",
+              "code_snippet": "const nums = [10, 2, 1];\nconst out = nums.sort();",
+              "options": [
+                "nums=[10, 2, 1], out=[1, 2, 10]",
+                "nums=[1, 10, 2], out=[1, 10, 2]",
+                "nums=[1, 2, 10], out=[1, 2, 10]",
+                "nums=[10, 2, 1], out=[1, 10, 2]"
               ],
               "correct_index": 1,
-              "hint": "Remember BOTH behaviors of `.sort()`: string comparison AND in-place mutation.",
-              "explanation": "Both arrays become `[1, 10, 2]` because `.sort()` mutates `orig` in place and sorts alphabetically unless given a comparator."
+              "hint": "Remember BOTH behaviors of `.sort()`: string order AND in-place mutation.",
+              "explanation": "Default `.sort()` mutates `nums` directly and compares strings lexicographically (`\"1\" < \"10\" < \"2\"`)."
             },
             {
               "type": "interactive_diagram",
-              "id": "jb5-s3",
-              "prompt": "Trace how a numeric comparator `(a, b) => a - b` swaps adjacent out-of-order elements in Bubble Sort.",
+              "id": "ja3-s3",
+              "prompt": "Trace Bubble Sort using a numeric comparator `(a, b) => a - b` on `[5, 1, 4, 2]`.",
               "diagram": {
                 "kind": "algorithm_stepper",
                 "algorithm": "bubble_sort",
@@ -278,30 +691,30 @@
                 ]
               },
               "goal_description": "Verify the value placed at index 0 after the first swap.",
-              "hint": "When the comparator returns a positive number, the two items swap.",
-              "explanation": "Because `5 - 1 = 4 > 0`, `1` moves before `5` into index `0`."
+              "hint": "When the comparator returns a positive number, the two neighbors swap.",
+              "explanation": "Because `5 - 1 = 4 > 0`, `1` moves ahead of `5` into index `0`."
             }
           ]
         },
         {
           "id": "jsb-destructuring-json",
-          "order_index": 2,
+          "order_index": 3,
           "title": "Destructuring & Lossy JSON",
-          "estimated_minutes": 5,
-          "xp_reward": 25,
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "jb6-s1",
-              "title": "Unpack With Defaults, Know What JSON Drops",
-              "body_markdown": "Destructuring defaults trigger **only on `undefined`** — never on `null`! So `{ role = \"learner\" }` keeps `null` if the server explicitly sends `null`.\n\nAnd `JSON.stringify()` is **lossy**: it silently drops functions, `Symbol` keys, and `undefined` properties, and turns `Date` into an ISO string.",
-              "visual_preview": "const { role = \"learner\" } = { role: null }; // role is null!\nJSON.stringify({ a: 1, b: undefined });      // '{\"a\":1}'",
-              "key_takeaway": "Always validate or re-hydrate parsed JSON (e.g., `new Date(data.createdAt)`) before trusting it."
+              "id": "ja4-s1",
+              "title": "Unpack Values & Know JSON's Limits",
+              "body_markdown": "Destructuring pulls properties into variables cleanly — defaults trigger only on `undefined` (not `null`).\n\n`JSON.stringify()` is **lossy**: it silently drops `undefined` and function properties on objects, and turns `Date` values into ISO strings.",
+              "visual_preview": "const { role = \"learner\" } = user;\nJSON.stringify({ id: 1, note: undefined }); // '{\"id\":1}'",
+              "key_takeaway": "Wrap `JSON.parse()` in `try/catch` whenever reading external or stored text."
             },
             {
               "type": "multiple_choice",
-              "id": "jb6-s2",
-              "prompt": "What does `JSON.stringify({ id: 1, note: undefined, fn: () => {} })` output?",
+              "id": "ja4-s2",
+              "prompt": "What does `JSON.stringify({ id: 1, note: undefined, fn: () => {} })` return?",
               "code_snippet": "JSON.stringify({ id: 1, note: undefined, fn: () => {} });",
               "options": [
                 "'{\"id\":1,\"note\":null,\"fn\":null}'",
@@ -310,146 +723,114 @@
                 "'{\"id\":1,\"note\":\"undefined\"}'"
               ],
               "correct_index": 1,
-              "hint": "Ask how JSON treats object properties that are not valid JSON values.",
-              "explanation": "In objects, `JSON.stringify` omits `undefined` and function properties completely, producing `'{\"id\":1}'`. (Inside arrays, they become `null`.)"
+              "hint": "JSON omits non-serializable object properties.",
+              "explanation": "On objects, `undefined` and functions are stripped completely, leaving `'{\"id\":1}'`."
             },
             {
               "type": "fill_in_blank",
-              "id": "jb6-s3",
-              "prompt": "Convert JSON text back into a JavaScript value.",
-              "template_segments": ["const payload = JSON.", "(rawBody);"],
+              "id": "ja4-s3",
+              "prompt": "Convert valid JSON text back into a JavaScript object.",
+              "template_segments": ["const data = JSON.", "(rawText);"],
               "blanks": [{ "id": "fn", "answer": "parse" }],
-              "word_bank": ["parse", "decode", "stringify", "from"],
-              "hint": "The counterpart to `JSON.stringify`.",
-              "explanation": "`JSON.parse()` deserializes JSON strings; wrap it in `try/catch` because malformed input throws `SyntaxError`."
+              "word_bank": ["parse", "decode", "stringify", "load"],
+              "hint": "The inverse of `JSON.stringify`.",
+              "explanation": "`JSON.parse()` turns JSON text into live JavaScript values."
             }
           ]
         }
       ]
     },
     {
-      "id": "mod-jsb-browser",
-      "order_index": 2,
-      "title": "Defensive Errors, Safe DOM & Events",
-      "description": "Predict `try/catch/finally` control flow, prevent XSS when rendering text, and cancel default form reloads cleanly.",
+      "id": "mod-jsb-errors-dom",
+      "order_index": 5,
+      "title": "Errors, Safe DOM & Browser Events",
+      "description": "Handle runtime errors gracefully with `try/catch/finally`, prevent XSS when updating the DOM, and stop unwanted form reloads.",
       "lessons": [
         {
-          "id": "jsb-debugging-errors",
+          "id": "jsb-try-catch",
           "order_index": 0,
-          "title": "`try/catch/finally` Control Flow",
+          "title": "`try/catch/finally` & `throw`",
           "estimated_minutes": 4,
           "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "jb7-s1",
-              "title": "`finally` Runs Before Returning",
-              "body_markdown": "Wrap fallible synchronous operations (like `JSON.parse`) in `try { ... } catch (err) { ... }`. Always inspect or rethrow unexpected errors instead of swallowing them silently.\n\n**Guaranteed cleanup:** `finally` executes **even when `try` or `catch` returns**, making it ideal for closing loaders or releasing locks.",
-              "visual_preview": "try { return 1; } finally { setLoading(false); } // cleanup runs first!",
-              "key_takeaway": "A `return` inside `finally` overrides any earlier `return` or thrown error — avoid returning from `finally`."
+              "id": "je1-s1",
+              "title": "Recoverable Errors & Guaranteed Cleanup",
+              "body_markdown": "Wrap risky synchronous code (like `JSON.parse`) in `try { ... } catch (err) { ... }`. Raise clear failures yourself with `throw new Error(\"...\")`.\n\n**`finally`** always runs right before leaving the block — even if `try` or `catch` executes `return`.",
+              "visual_preview": "try { return JSON.parse(raw); } finally { setLoading(false); }",
+              "key_takeaway": "Use `finally` for cleanup, and avoid putting a `return` inside it (which overrides earlier returns)."
             },
             {
               "type": "multiple_choice",
-              "id": "jb7-s2",
+              "id": "je1-s2",
               "prompt": "What does `demo()` return?",
               "code_snippet": "function demo() {\n  try { return \"try\"; }\n  catch { return \"catch\"; }\n  finally { return \"finally\"; }\n}",
               "options": [
                 "\"try\" — `try` returned first",
-                "\"finally\" — a return in `finally` overrides the pending return",
-                "\"catch\" — overriding return triggers catch",
-                "Throws SyntaxError"
+                "\"finally\" — a return in `finally` overrides pending returns",
+                "\"catch\" — overriding triggers catch",
+                "SyntaxError"
               ],
               "correct_index": 1,
-              "hint": "`finally` executes *before* control leaves the function.",
-              "explanation": "`finally` always runs last and its `return` replaces the pending `\"try\"` return value — which is why cleanup blocks shouldn't `return`."
+              "hint": "`finally` executes *before* control exits the function.",
+              "explanation": "`finally` runs last and its `return` replaces `\"try\"` — which is why cleanup blocks shouldn't return values."
             },
             {
               "type": "fill_in_blank",
-              "id": "jb7-s3",
-              "prompt": "Fail loudly when a required argument is missing.",
-              "template_segments": ["if (!token) ", " new Error(\"Missing token\");"],
+              "id": "je1-s3",
+              "prompt": "Raise a descriptive error when `email` is empty.",
+              "template_segments": ["if (!email) ", " new Error(\"Email required\");"],
               "blanks": [{ "id": "kw", "answer": "throw" }],
-              "word_bank": ["throw", "return", "panic", "raise"],
-              "hint": "Standard JS keyword that hands control to the nearest `catch`.",
-              "explanation": "`throw new Error(...)` preserves a stack trace so DevTools points straight to the failing line."
+              "word_bank": ["throw", "raise", "panic", "return"],
+              "hint": "Transfers control to the nearest `catch` block.",
+              "explanation": "`throw new Error(...)` includes a stack trace pointing straight to the problem."
             }
           ]
         },
         {
-          "id": "jsb-dom-basics",
+          "id": "jsb-dom-events",
           "order_index": 1,
-          "title": "Safe DOM Rendering vs. XSS",
+          "title": "Safe DOM, Events & Fluency Drill",
           "estimated_minutes": 5,
-          "xp_reward": 25,
-          "steps": [
-            {
-              "type": "concept_card",
-              "id": "jb8-s1",
-              "title": "Never Trust User Strings in `innerHTML`",
-              "body_markdown": "Select elements using CSS selectors with `document.querySelector()` (first match) or `querySelectorAll()` (static `NodeList`).\n\nWhen inserting untrusted user text (usernames, comments), **`innerHTML` parses HTML and opens XSS vulnerabilities**! Use **`textContent`** so tags are displayed literally as harmless text.",
-              "visual_preview": "el.innerHTML = \"<img src=x onerror=alert(1)>\"; // XSS!\nel.textContent = userComment;                 // Safe",
-              "key_takeaway": "Default to `textContent` and `classList.toggle()`; reserve `innerHTML` strictly for sanitized or static templates."
-            },
-            {
-              "type": "multiple_choice",
-              "id": "jb8-s2",
-              "prompt": "A user enters `<b>Ada</b>` as their display name. What happens with `el.textContent = name;`?",
-              "code_snippet": "const el = document.querySelector(\"#name\");\nel.textContent = \"<b>Ada</b>\";",
-              "options": [
-                "Renders bold text: Ada",
-                "Displays the literal characters `<b>Ada</b>` without parsing HTML",
-                "Strips the tags and renders plain Ada",
-                "Throws a SecurityError"
-              ],
-              "correct_index": 1,
-              "hint": "Does `textContent` invoke the HTML parser?",
-              "explanation": "`textContent` inserts raw text nodes directly, neutralizing injected HTML/JS tags like `<img onerror=...>`."
-            },
-            {
-              "type": "fill_in_blank",
-              "id": "jb8-s3",
-              "prompt": "Choose the safe DOM property to render a user's profile bio.",
-              "template_segments": ["bioEl.", " = profile.bio;"],
-              "blanks": [{ "id": "prop", "answer": "textContent" }],
-              "word_bank": ["textContent", "innerHTML", "outerHTML", "value"],
-              "hint": "Escapes HTML automatically by treating input as plain text.",
-              "explanation": "`textContent` prevents XSS attacks whenever displaying dynamic or user-provided strings."
-            }
-          ]
-        },
-        {
-          "id": "jsb-events-forms",
-          "order_index": 2,
-          "title": "Events, Forms & Fluency Drill",
-          "estimated_minutes": 6,
           "xp_reward": 30,
           "steps": [
             {
               "type": "concept_card",
-              "id": "jb9-s1",
-              "title": "`preventDefault()` vs. `stopPropagation()`",
-              "body_markdown": "Prefer `addEventListener(type, fn)` so multiple listeners can coexist and accept options like `{ once: true }`.\n\nTwo methods beginners often confuse:\n- **`preventDefault()`** cancels the browser's built-in action (e.g., reloading on form `submit`).\n- **`stopPropagation()`** stops the event from bubbling up to parent elements.",
-              "visual_preview": "form.addEventListener(\"submit\", (e) => {\n  e.preventDefault(); // stay on page, handle via JS\n});",
-              "key_takeaway": "Use `preventDefault()` to keep SPA forms from reloading; don't confuse it with stopping event bubbling."
+              "id": "je2-s1",
+              "title": "Safe Text & Preventing Reloads",
+              "body_markdown": "Select elements with `document.querySelector(\".card\")`, and insert untrusted user text with **`textContent`** (never `innerHTML`, which enables XSS!).\n\nAttach events via `addEventListener`, and call **`e.preventDefault()`** inside form `submit` handlers to stop page reloads (`stopPropagation()` only stops bubbling).",
+              "visual_preview": "title.textContent = userInput; // safe against HTML/XSS\nform.addEventListener(\"submit\", e => { e.preventDefault(); });",
+              "key_takeaway": "Use `textContent` for plain text, and `preventDefault()` to cancel native browser actions."
             },
             {
               "type": "multiple_choice",
-              "id": "jb9-s2",
-              "prompt": "A developer calls `e.stopPropagation()` inside a form's `submit` handler, but the page still reloads. Why?",
+              "id": "je2-s2",
+              "prompt": "A developer calls `e.stopPropagation()` on form submit, yet the browser still reloads. Why?",
               "code_snippet": "form.addEventListener(\"submit\", (e) => {\n  e.stopPropagation();\n  sendWithFetch();\n});",
               "options": [
-                "`stopPropagation()` only stops bubbling; `preventDefault()` is required to cancel the reload",
-                "Form submit listeners must be attached with `onsubmit`",
-                "`sendWithFetch()` automatically triggers a reload",
-                "Arrow functions cannot receive the event object `e`"
+                "`stopPropagation()` only stops bubbling; `preventDefault()` cancels the reload",
+                "Submit events require `onsubmit`",
+                "`sendWithFetch()` triggers a reload",
+                "Arrow functions drop the event object"
               ],
               "correct_index": 0,
-              "hint": "Separate *where the event travels* from *what the browser does by default*.",
-              "explanation": "`stopPropagation()` only halts bubbling to ancestors; the browser's native navigation runs unless `e.preventDefault()` is called."
+              "hint": "Separate *event bubbling* from *default browser behavior*.",
+              "explanation": "`stopPropagation()` only stops the event from climbing up the DOM; only `e.preventDefault()` cancels native navigation."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "je2-s3",
+              "prompt": "Insert user-entered text safely without executing HTML tags.",
+              "template_segments": ["nameEl.", " = user.name;"],
+              "blanks": [{ "id": "prop", "answer": "textContent" }],
+              "word_bank": ["textContent", "innerHTML", "outerHTML", "value"],
+              "hint": "Escapes HTML tags by treating the value strictly as text.",
+              "explanation": "`textContent` neutralizes injected HTML like `<img src=x onerror=...>`."
             },
             {
               "type": "procedural_drill",
-              "id": "jb9-s3",
+              "id": "je2-s4",
               "template_id": "tpl-jsb-trace",
               "difficulty": "beginner",
               "question_count": 3

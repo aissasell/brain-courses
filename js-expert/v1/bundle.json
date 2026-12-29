@@ -3,177 +3,311 @@
   "manifest": {
     "id": "js-expert",
     "title": "JavaScript Internals & Browser APIs",
-    "subtitle": "Engineer lazy generators, safe Proxy traps, leak-free WeakMaps, binary TypedArrays, cancelable Fetch calls, Shadow DOM components, ReDoS-safe regexes, and 60fps observers (javascript.info).",
+    "subtitle": "Engineer lazy async generators, invariant-safe Proxy/Reflect traps, GC-safe WeakMaps, endian-aware binary buffers, cancelable Fetch streams, Shadow DOM components, ReDoS-safe regexes, and 60fps observers (javascript.info).",
     "category": "JavaScript",
     "difficulty": "Expert",
     "version": 1,
-    "module_count": 3,
-    "lesson_count": 9,
-    "estimated_minutes": 60,
+    "module_count": 6,
+    "lesson_count": 18,
+    "estimated_minutes": 75,
     "storage_path": "js-expert/v1/bundle.json",
     "bundle_sha256": "",
     "accent_hex": "#CBA6F7"
   },
   "modules": [
     {
-      "id": "mod-jse-meta",
+      "id": "mod-jse-generators",
       "order_index": 0,
-      "title": "Iteration, Proxy Invariants & GC",
-      "description": "Stream values lazily with generators, prevent Proxy getter bypass bugs with `Reflect`, and eliminate cache memory leaks via `WeakMap`.",
+      "title": "Generators & Async Iteration",
+      "description": "Produce lazy sequences with `function*`, compose streams with `yield*`, and consume paginated async sources with `for await...of`.",
       "lessons": [
         {
-          "id": "jse-generators",
+          "id": "jse-generators-yield",
           "order_index": 0,
-          "title": "Lazy Generators & Async Streams",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "title": "Lazy Generators & `yield`",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je1-s1",
-              "title": "Pull Values Only When Needed",
-              "body_markdown": "Arrays materialize every item in memory upfront. **Generators (`function*`)** pause at each `yield` and resume on the next `.next()` call — ideal for paginated APIs or infinite ID sequences.\n\nCombine them with `async function*` and **`for await...of`** to stream asynchronous chunks one at a time.",
-              "visual_preview": "async function* pages(url) {\n  while (url) { const res = await load(url); yield res.items; url = res.next; }\n}",
-              "key_takeaway": "Generators turn push/loop logic into memory-efficient pull streams; `yield*` delegates to another iterable."
+              "id": "jeg1-s1",
+              "title": "Pause & Resume Execution",
+              "body_markdown": "Arrays compute every item upfront. **Generators (`function*`)** suspend at each `yield`, emitting `{ value, done }` lazily on every `.next()` call — ideal for infinite IDs or massive datasets.",
+              "visual_preview": "function* ids() { let n = 1; while (true) yield n++; }",
+              "key_takeaway": "`yield` pauses and emits; `return` terminates the generator with `done: true`."
             },
             {
               "type": "fill_in_blank",
-              "id": "je1-s2",
-              "prompt": "Suspend the generator and emit `i` without ending iteration.",
+              "id": "jeg1-s2",
+              "prompt": "Emit `i` from the generator without ending iteration.",
               "template_segments": ["function* range(n) {\n  for (let i = 0; i < n; i++) ", " i;\n}"],
               "blanks": [{ "id": "kw", "answer": "yield" }],
               "word_bank": ["yield", "return", "await", "emit"],
-              "hint": "Using `return` would terminate the generator with `done: true`.",
-              "explanation": "`yield` pauses the generator stack frame and emits `{ value: i, done: false }`, resuming right after on the next call."
+              "hint": "Pauses execution instead of terminating it.",
+              "explanation": "`yield` preserves local variables until the next `.next()` call resumes the loop."
             },
             {
               "type": "multiple_choice",
-              "id": "je1-s3",
-              "prompt": "What happens if you pass an `async function*` stream into a regular `for...of` loop?",
-              "code_snippet": "for (const chunk of asyncStream()) { ... }",
+              "id": "jeg1-s3",
+              "prompt": "What does calling `gen.next()` return once a generator finishes?",
+              "code_snippet": "function* one() { yield 1; }\nconst g = one(); g.next(); console.log(g.next());",
               "options": [
-                "It awaits each chunk automatically",
-                "Throws TypeError — async iterables implement `Symbol.asyncIterator`, requiring `for await...of`",
-                "Runs all chunks in parallel",
-                "Silently converts chunks into strings"
+                "{ value: 1, done: true }",
+                "{ value: undefined, done: true }",
+                "null",
+                "Throws StopIteration"
               ],
               "correct_index": 1,
-              "hint": "Regular `for...of` only looks up `[Symbol.iterator]`.",
-              "explanation": "Async generators expose `[Symbol.asyncIterator]`, not `[Symbol.iterator]`. Consume them with `for await...of`."
+              "hint": "No value was returned explicitly after the final yield.",
+              "explanation": "Once exhausted, `.next()` returns `{ value: undefined, done: true }` — JS does not throw `StopIteration`."
             }
           ]
         },
         {
-          "id": "jse-proxy-reflect",
+          "id": "jse-yield-star",
           "order_index": 1,
-          "title": "The Proxy `receiver` Trap",
-          "estimated_minutes": 7,
-          "xp_reward": 35,
+          "title": "Composing With `yield*`",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
-              "type": "multiple_choice",
-              "id": "je2-s1",
-              "prompt": "A reactive Proxy logs property reads, but reading `proxy.fullName` fails to log `first`. Why?",
-              "code_snippet": "const user = { first: \"Ada\", get fullName() { return this.first; } };\nconst proxy = new Proxy(user, {\n  get(target, prop) { log(prop); return target[prop]; }\n});",
-              "options": [
-                "Getters cannot be intercepted by Proxy",
-                "`target[prop]` binds `this` inside `fullName` to raw `target`, bypassing the proxy on `this.first`",
-                "Proxy only tracks top-level string fields, not computed ones",
-                "`log(prop)` clears the getter cache"
-              ],
-              "correct_index": 1,
-              "hint": "Ask what `this` equals inside `get fullName()` when you evaluate `target[prop]`.",
-              "explanation": "`target[prop]` invokes the getter with `this = user`, skipping the proxy completely! Forwarding `Reflect.get(target, prop, receiver)` keeps `this = proxy`."
+              "type": "concept_card",
+              "id": "jeg2-s1",
+              "title": "Delegating to Sub-Generators",
+              "body_markdown": "Instead of writing a manual loop to re-yield every item from another generator, use **`yield* subGen()`** to forward iteration transparently — great for recursive tree walks.",
+              "visual_preview": "function* walk(node) {\n  yield node.val;\n  for (const c of node.children) yield* walk(c);\n}",
+              "key_takeaway": "`yield*` works with *any* iterable, including arrays and strings."
             },
             {
-              "type": "concept_card",
-              "id": "je2-s2",
-              "title": "Always Pair `Proxy` With `Reflect`",
-              "body_markdown": "Every Proxy trap has a matching **`Reflect`** method that executes the engine's exact internal semantics — including preserving `receiver` for getters and inherited properties.\n\nFor `set` traps, **`Reflect.set(...)`** returns the boolean success flag the engine requires in strict mode.",
-              "visual_preview": "get(target, prop, receiver) {\n  track(prop);\n  return Reflect.get(target, prop, receiver);\n}",
-              "key_takeaway": "Returning `target[prop]` breaks reactivity and inheritance; always forward `receiver` via `Reflect`."
+              "type": "multiple_choice",
+              "id": "jeg2-s2",
+              "prompt": "What does `function* f() { yield [1, 2]; }` yield compared to `yield* [1, 2]`?",
+              "code_snippet": "[...f()] // vs yield* [1, 2]",
+              "options": [
+                "Both yield `1, 2`",
+                "`yield` emits the whole array as 1 item; `yield*` emits `1`, then `2`",
+                "`yield*` returns a Promise",
+                "`yield [1, 2]` throws TypeError"
+              ],
+              "correct_index": 1,
+              "hint": "The star delegates iteration item-by-item.",
+              "explanation": "`yield [1,2]` yields `[[1,2]]` (one element), whereas `yield* [1,2]` yields `[1, 2]` flattened."
             },
             {
               "type": "fill_in_blank",
-              "id": "je2-s3",
-              "prompt": "Forward a Proxy `set` trap cleanly using the companion standard object.",
-              "template_segments": ["set(target, prop, value, receiver) {\n  return ", ".set(target, prop, value, receiver);\n}"],
-              "blanks": [{ "id": "obj", "answer": "Reflect" }],
-              "word_bank": ["Reflect", "Object", "Proxy", "Symbol"],
-              "hint": "Mirrors every Proxy trap and returns a boolean.",
-              "explanation": "In strict mode, returning falsy from a `set` trap throws a `TypeError`; `Reflect.set` returns the exact correct boolean."
+              "id": "jeg2-s3",
+              "prompt": "Delegate cleanly to `childGen()` inside a generator.",
+              "template_segments": ["function* outer() { ", " childGen(); }"],
+              "blanks": [{ "id": "kw", "answer": "yield*" }],
+              "word_bank": ["yield*", "yield", "return*", "await"],
+              "hint": "Add the delegation star after `yield`.",
+              "explanation": "`yield*` forwards every yielded value directly to the outer consumer."
             }
           ]
         },
         {
-          "id": "jse-weak-memory",
+          "id": "jse-async-iterators",
           "order_index": 2,
-          "title": "Preventing Leaks With `WeakMap`",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "title": "Async Generators & `for await...of`",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je3-s1",
-              "title": "Weak Keys Let the GC Do Its Job",
-              "body_markdown": "Caching metadata in a plain **`Map`** keyed by DOM nodes or user objects keeps those objects **strongly referenced forever** — causing slow, silent memory leaks.\n\nA **`WeakMap`** holds object keys weakly: the moment nothing else references the key, garbage collection reclaims both key and cached value automatically.",
-              "visual_preview": "const stats = new WeakMap();\nstats.set(domNode, { views: 1 }); // freed when domNode is detached",
-              "key_takeaway": "`WeakMap` intentionally has no `.size` or iteration because GC timing is non-deterministic."
+              "id": "jeg3-s1",
+              "title": "Streaming Paginated APIs",
+              "body_markdown": "Mark a generator **`async function*`** when each step awaits I/O (network pages, file chunks). Consume it with **`for await...of`** instead of buffering every page in memory.",
+              "visual_preview": "for await (const page of fetchPages(url)) render(page);",
+              "key_takeaway": "Async iterables implement `[Symbol.asyncIterator]` rather than `[Symbol.iterator]`."
             },
             {
               "type": "multiple_choice",
-              "id": "je3-s2",
-              "prompt": "A single-page app caches computed data per route component in `const cache = new Map()`. Over hours, memory climbs steadily. What is the cleanest fix?",
-              "code_snippet": "cache.set(componentInstance, heavyData);",
+              "id": "jeg3-s2",
+              "prompt": "What happens if you pass an `async function*` stream to a plain `for...of` loop?",
+              "code_snippet": "for (const chunk of asyncStream()) {}",
               "options": [
-                "Use `new WeakMap()` so detached component instances can be garbage-collected",
-                "Store `JSON.stringify(componentInstance)` as a string key in `Map`",
-                "Freeze `componentInstance` with `Object.freeze()`",
-                "Replace `Map` with a plain object `{}`"
+                "Awaits each chunk automatically",
+                "TypeError — plain `for...of` requires `Symbol.iterator`",
+                "Runs all pages concurrently",
+                "Yields raw Promises"
               ],
-              "correct_index": 0,
-              "hint": "Which structure releases entries automatically once the key object has no other references?",
-              "explanation": "Both `Map` and `{}` keep keys alive indefinitely (and `{}` stringifies object keys to `[object Object]`). `WeakMap` prevents the leak cleanly."
+              "correct_index": 1,
+              "hint": "Async generators expose a different well-known Symbol.",
+              "explanation": "Use `for await...of` to consume `[Symbol.asyncIterator]` streams sequentially."
             },
             {
               "type": "fill_in_blank",
-              "id": "je3-s3",
-              "prompt": "Create a GC-safe metadata cache keyed by live objects.",
-              "template_segments": ["const meta = new ", "();"],
-              "blanks": [{ "id": "cls", "answer": "WeakMap" }],
-              "word_bank": ["WeakMap", "Map", "Set", "Object"],
-              "hint": "Requires object keys and releases entries automatically.",
-              "explanation": "`WeakMap` binds metadata lifetime directly to the key object's lifetime."
+              "id": "jeg3-s3",
+              "prompt": "Consume chunks lazily from an async iterable stream.",
+              "template_segments": ["for ", " (const chunk of stream) process(chunk);"],
+              "blanks": [{ "id": "kw", "answer": "await" }],
+              "word_bank": ["await", "async", "yield", "each"],
+              "hint": "Keyword inserted right after `for` for async iteration.",
+              "explanation": "`for await...of` awaits each promised `{ value, done }` step cleanly."
             }
           ]
         }
       ]
     },
     {
-      "id": "mod-jse-platform",
+      "id": "mod-jse-metaprog",
       "order_index": 1,
-      "title": "Binary Views, Fetch & Storage",
-      "description": "Decode binary buffers with explicit endianness, handle HTTP error & abort paths in `fetch()`, and choose XSS-safe browser storage.",
+      "title": "Metaprogramming & GC Semantics",
+      "description": "Intercept object operations safely with `Proxy`/`Reflect` and prevent silent cache memory leaks with `WeakMap`.",
       "lessons": [
         {
-          "id": "jse-binary-buffers",
+          "id": "jse-proxy-traps",
           "order_index": 0,
-          "title": "`ArrayBuffer`, `Uint8Array` & Endianness",
-          "estimated_minutes": 7,
-          "xp_reward": 35,
+          "title": "Proxy Traps & Validation",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je4-s1",
-              "title": "Buffer vs. View",
-              "body_markdown": "An **`ArrayBuffer`** is opaque raw bytes — you never index it directly. Attach a **view**:\n- **`Uint8Array` / `Int32Array`** for fast typed slices (host CPU endianness).\n- **`DataView`** for parsing network/file protocols where you must specify **big-endian vs. little-endian** explicitly.",
-              "visual_preview": "const view = new DataView(buf);\nconst magic = view.getUint32(0, false); // big-endian",
-              "key_takeaway": "Use `TextEncoder`/`TextDecoder` for UTF-8 strings rather than manual byte loops."
+              "id": "jem1-s1",
+              "title": "Programmable Interceptors",
+              "body_markdown": "A **`new Proxy(target, handler)`** intercepts internal engine operations like `get`, `set`, `has` (`in`), and `deleteProperty` — ideal for validation, logging, or reactive state.",
+              "visual_preview": "const p = new Proxy(obj, { get(t, k, r) { ... } });",
+              "key_takeaway": "Always interact through the Proxy; mutating the raw `target` skips all traps."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jem1-s2",
+              "prompt": "What must a Proxy `set` trap return to indicate success in strict mode?",
+              "code_snippet": "set(target, prop, val) { target[prop] = val; /* return ? */ }",
+              "options": [
+                "The new value `val`",
+                "`true` — falsy returns throw `TypeError` in strict mode",
+                "`undefined`",
+                "`target`"
+              ],
+              "correct_index": 1,
+              "hint": "The engine expects a boolean confirmation of the write.",
+              "explanation": "Forgetting `return true;` (or `return Reflect.set(...)`) causes strict-mode `TypeError: 'set' on proxy: trap returned falsish`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jem1-s3",
+              "prompt": "Wrap `raw` with an interceptor handler object.",
+              "template_segments": ["const guarded = new ", "(raw, handler);"],
+              "blanks": [{ "id": "cls", "answer": "Proxy" }],
+              "word_bank": ["Proxy", "Reflect", "Symbol", "Trap"],
+              "hint": "Built-in constructor for intercepting object operations.",
+              "explanation": "`new Proxy(target, handler)` creates a transparent wrapper delegating operations to `handler`."
+            }
+          ]
+        },
+        {
+          "id": "jse-reflect-receiver",
+          "order_index": 1,
+          "title": "The Proxy `receiver` Trap",
+          "estimated_minutes": 5,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "multiple_choice",
+              "id": "jem2-s1",
+              "prompt": "Reading `proxy.fullName` logs `fullName`, yet never logs `first`. Why?",
+              "code_snippet": "const user = { first: \"Ada\", get fullName() { return this.first; } };\nconst proxy = new Proxy(user, {\n  get(target, prop) { log(prop); return target[prop]; }\n});",
+              "options": [
+                "Getters cannot be intercepted",
+                "`target[prop]` binds `this` to raw `user`, bypassing the proxy on `this.first`",
+                "Proxy only logs primitive reads",
+                "Logging clears the getter"
+              ],
+              "correct_index": 1,
+              "hint": "Ask what `this` equals inside `get fullName()` when calling `target[prop]`.",
+              "explanation": "`target[prop]` skips the proxy! Forwarding `Reflect.get(target, prop, receiver)` keeps `this = proxy` so `this.first` is tracked too."
+            },
+            {
+              "type": "concept_card",
+              "id": "jem2-s2",
+              "title": "Always Forward via `Reflect`",
+              "body_markdown": "`Reflect` mirrors every Proxy trap with exact JS engine semantics. Passing **`receiver`** ensures inherited getters and reactive trackers always receive the proxy as `this`.",
+              "visual_preview": "get(target, prop, receiver) {\n  track(prop);\n  return Reflect.get(target, prop, receiver);\n}",
+              "key_takeaway": "Default every `get`/`set` trap to `Reflect.get`/`Reflect.set` with `receiver`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jem2-s3",
+              "prompt": "Preserve `receiver` inside a Proxy `set` trap.",
+              "template_segments": ["return ", ".set(target, prop, val, receiver);"],
+              "blanks": [{ "id": "obj", "answer": "Reflect" }],
+              "word_bank": ["Reflect", "Object", "Proxy", "Symbol"],
+              "hint": "Companion built-in object matching all Proxy traps.",
+              "explanation": "`Reflect.set` preserves `this` on setters and returns the exact boolean flag required by strict mode."
+            }
+          ]
+        },
+        {
+          "id": "jse-weakmap-gc",
+          "order_index": 2,
+          "title": "Leak-Free Caches With `WeakMap`",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jem3-s1",
+              "title": "Weak Keys Let GC Reclaim Memory",
+              "body_markdown": "A regular `Map` keeps object keys alive forever until manually deleted — leaking detached DOM nodes or components.\n\n**`WeakMap`** accepts only object keys and holds them **weakly**: once nothing else references a key, both key and cached value are garbage-collected automatically.",
+              "visual_preview": "const meta = new WeakMap();\nmeta.set(node, { clicks: 0 }); // GC'd when node is removed",
+              "key_takeaway": "`WeakMap` omits `.size` and iteration because GC timing is non-deterministic."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jem3-s2",
+              "prompt": "An SPA stores metadata per component instance in `new Map()`, and RAM climbs endlessly. Cleanest fix?",
+              "code_snippet": "cache.set(component, computed);",
+              "options": [
+                "Switch to `new WeakMap()`",
+                "Use `JSON.stringify(component)` keys in `Map`",
+                "Call `Object.freeze(component)`",
+                "Switch to a plain `{}`"
+              ],
+              "correct_index": 0,
+              "hint": "Which collection drops entries automatically when keys become unreachable?",
+              "explanation": "`WeakMap` releases cached data automatically once a component unmounts and loses external references."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jem3-s3",
+              "prompt": "Instantiate a GC-safe cache keyed by live DOM objects.",
+              "template_segments": ["const nodeMeta = new ", "();"],
+              "blanks": [{ "id": "cls", "answer": "WeakMap" }],
+              "word_bank": ["WeakMap", "Map", "Set", "Object"],
+              "hint": "Binds metadata lifetime directly to the object key.",
+              "explanation": "`WeakMap` prevents detached-node leaks without manual cleanup tables."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jse-binary",
+      "order_index": 2,
+      "title": "Binary Data & Files",
+      "description": "Manipulate raw bytes via `ArrayBuffer`/`Uint8Array`, handle network endianness with `DataView`, and encode UTF-8 safely.",
+      "lessons": [
+        {
+          "id": "jse-arraybuffer-typed",
+          "order_index": 0,
+          "title": "`ArrayBuffer` & `Uint8Array` Masks",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jeb1-s1",
+              "title": "Opaque Memory + Typed Views",
+              "body_markdown": "An **`ArrayBuffer`** holds raw binary bytes and cannot be indexed directly. Wrap it in a **typed view** like `Uint8Array` (0–255 per byte) to read/write binary headers, audio, or WebAssembly memory.",
+              "visual_preview": "const buf = new ArrayBuffer(4);\nconst bytes = new Uint8Array(buf); bytes[0] = 0xA5;",
+              "key_takeaway": "Multiple views can share the exact same underlying `ArrayBuffer` with zero copying."
             },
             {
               "type": "interactive_diagram",
-              "id": "je4-s2",
-              "prompt": "Construct a `Uint8Array` byte matching header mask `0xA5`.",
+              "id": "jeb1-s2",
+              "prompt": "Construct a `Uint8Array` byte matching header sentinel `0xA5`.",
               "diagram": {
                 "kind": "binary_bit_lab",
                 "bit_width": 8,
@@ -181,231 +315,484 @@
                 "signed": false,
                 "goal": { "type": "match_hex", "target_hex": "0xA5" }
               },
-              "goal_description": "Encode unsigned byte 0xA5.",
-              "hint": "Split into two 4-bit nibbles: `A` = 10 (`1010`), `5` = `0101`.",
-              "explanation": "`0xA5` is `10100101₂` (`165` unsigned) — alternating bits commonly used as a framing sentinel."
+              "goal_description": "Set the 8-bit unsigned byte to 0xA5.",
+              "hint": "High nibble `A` = 10 (`1010`), low nibble `5` = `0101`.",
+              "explanation": "`0xA5` equals `10100101₂` (`165` unsigned)."
             },
             {
               "type": "multiple_choice",
-              "id": "je4-s3",
-              "prompt": "You're parsing a PNG file header where 32-bit integers are guaranteed big-endian. Which view prevents bugs across CPU architectures?",
-              "code_snippet": "const view = new _____(pngBuffer);",
-              "options": ["Uint32Array", "DataView", "Uint8ClampedArray", "TextDecoder"],
+              "id": "jeb1-s3",
+              "prompt": "Why does `new ArrayBuffer(8)[0]` evaluate to `undefined`?",
+              "code_snippet": "const buf = new ArrayBuffer(8);\nconsole.log(buf[0]);",
+              "options": [
+                "Buffers must be initialized with `fill()`",
+                "`ArrayBuffer` is raw bytes with no view; wrap it in `Uint8Array` or `DataView`",
+                "Indexes start at 1",
+                "Minimum size is 16 bytes"
+              ],
               "correct_index": 1,
-              "hint": "Typed arrays follow the machine's native byte order.",
-              "explanation": "`DataView` accepts an explicit `littleEndian` boolean (`false` for big-endian), guaranteeing identical parsing on every device."
+              "hint": "An `ArrayBuffer` doesn't know if you want 8-bit, 16-bit, or float elements.",
+              "explanation": "Attach a typed array view (`new Uint8Array(buf)`) or `DataView` to read or write bytes."
             }
           ]
         },
         {
-          "id": "jse-fetch-network",
+          "id": "jse-dataview-endian",
           "order_index": 1,
-          "title": "Fetch 404 Trap & `AbortController`",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "title": "`DataView` & Endianness",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
-              "type": "multiple_choice",
-              "id": "je5-s1",
-              "prompt": "The server returns HTTP `500 Internal Server Error`, yet this `catch` block never runs. Why?",
-              "code_snippet": "try {\n  const res = await fetch(\"/api/pay\");\n  showSuccess();\n} catch (err) { showError(err); }",
-              "options": [
-                "`fetch()` only rejects on network failures or aborts — HTTP 4xx/5xx resolve with `res.ok === false`",
-                "`await` suppresses HTTP errors inside `try` blocks",
-                "CORS headers convert 500 into 200",
-                "You must pass `{ rejectOnError: true }` to `fetch`"
-              ],
-              "correct_index": 0,
-              "hint": "What does `fetch` consider a *network* failure vs. a valid HTTP response?",
-              "explanation": "A 404 or 500 is still a valid HTTP response, so `fetch()` resolves! Always guard with `if (!res.ok) throw new Error(res.status)`."
+              "type": "concept_card",
+              "id": "jeb2-s1",
+              "title": "Big-Endian vs. Little-Endian",
+              "body_markdown": "Typed arrays (`Uint32Array`) always use the host CPU's native byte order. Network protocols and binary formats (like PNG) require **explicit endianness** — use **`DataView`** and pass `littleEndian` (`false` = big-endian).",
+              "visual_preview": "const view = new DataView(buf);\nconst len = view.getUint32(0, false); // big-endian",
+              "key_takeaway": "Use `DataView` whenever parsing binary protocols or files across machines."
             },
             {
-              "type": "concept_card",
-              "id": "je5-s2",
-              "title": "Prevent Race Conditions With `AbortController`",
-              "body_markdown": "In search-as-you-type UIs, an older slow response can overwrite newer results. Pass **`signal: controller.signal`** into `fetch()` and call `controller.abort()` before issuing the next query.\n\nCross-origin requests additionally require server-sent **CORS** headers.",
-              "visual_preview": "controller?.abort();\ncontroller = new AbortController();\nfetch(url, { signal: controller.signal });",
-              "key_takeaway": "Always check `res.ok`, and cancel superseded requests via `AbortController`."
+              "type": "multiple_choice",
+              "id": "jeb2-s2",
+              "prompt": "Which API parses a big-endian 32-bit integer safely on any CPU?",
+              "code_snippet": "const view = new _____(pngBuf);",
+              "options": ["Uint32Array", "DataView", "TextDecoder", "Blob"],
+              "correct_index": 1,
+              "hint": "Lets you explicitly pass `false` for big-endian.",
+              "explanation": "`DataView.prototype.getUint32(offset, false)` guarantees identical results regardless of host CPU endianness."
             },
             {
               "type": "fill_in_blank",
-              "id": "je5-s3",
-              "prompt": "Wire up standard Web API cancellation for an in-flight `fetch` call.",
-              "template_segments": ["const ctrl = new ", "();\nfetch(url, { signal: ctrl.signal });"],
-              "blanks": [{ "id": "cls", "answer": "AbortController" }],
-              "word_bank": ["AbortController", "CancelToken", "FetchGuard", "AbortError"],
-              "hint": "Exposes `.signal` and `.abort()`.",
-              "explanation": "Calling `ctrl.abort()` cancels the request and rejects the promise with an `AbortError` you can ignore cleanly."
+              "id": "jeb2-s3",
+              "prompt": "Read a big-endian 16-bit unsigned integer starting at byte offset 0.",
+              "template_segments": ["const port = view.getUint16(0, ", ");"],
+              "blanks": [{ "id": "le", "answer": "false" }],
+              "word_bank": ["false", "true", "0", "\"BE\""],
+              "hint": "The second argument is `littleEndian`.",
+              "explanation": "Passing `false` selects network byte order (big-endian)."
             }
           ]
         },
         {
-          "id": "jse-browser-storage",
+          "id": "jse-textencoder-blob",
           "order_index": 2,
-          "title": "Storage Trade-Offs & Cookie Security",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "title": "`TextEncoder`, `TextDecoder` & `Blob`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je6-s1",
-              "title": "Match Data Sensitivity & Size to the Store",
-              "body_markdown": "- **Cookies (~4 KB):** auto-sent on HTTP requests; lock down session IDs with **`HttpOnly; Secure; SameSite`**.\n- **`localStorage` (~5 MB):** synchronous string store — fine for theme prefs, **unsafe for secrets** (readable by any XSS script) and blocks the main thread on large JSON.\n- **`IndexedDB`:** async, transactional, indexed storage for large offline datasets and Blobs.",
-              "visual_preview": "Set-Cookie: sid=xyz; HttpOnly; Secure; SameSite=Lax",
-              "key_takeaway": "Keep auth sessions in `HttpOnly` cookies, tiny UI prefs in `localStorage`, and offline data in `IndexedDB`."
+              "id": "jeb3-s1",
+              "title": "UTF-8 Bytes & Downloadable Blobs",
+              "body_markdown": "Use **`new TextEncoder().encode(str)`** to convert strings to UTF-8 `Uint8Array` bytes (and `TextDecoder` back). Wrap binary parts in a **`Blob`** with a MIME type to trigger downloads or uploads.",
+              "visual_preview": "const bytes = new TextEncoder().encode(\"Hi\"); // [72, 105]\nconst blob = new Blob([bytes], { type: \"text/plain\" });",
+              "key_takeaway": "Always revoke temporary `URL.createObjectURL(blob)` URLs with `URL.revokeObjectURL()` to avoid leaking memory."
             },
             {
               "type": "multiple_choice",
-              "id": "je6-s2",
-              "prompt": "Where should a web app store a sensitive session token to block JavaScript XSS scripts from stealing it?",
-              "code_snippet": "// Compare token storage locations",
-              "options": [
-                "`localStorage` — isolated per browser tab",
-                "`sessionStorage` — encrypted automatically",
-                "An `HttpOnly; Secure; SameSite` cookie",
-                "`IndexedDB` — inaccessible to injected scripts"
-              ],
+              "id": "jeb3-s2",
+              "prompt": "What does `new TextEncoder().encode(\"€\").length` return?",
+              "code_snippet": "console.log(new TextEncoder().encode(\"€\").length);",
+              "options": ["1 — one character", "2 — UTF-16 code units", "3 — UTF-8 bytes", "4"],
               "correct_index": 2,
-              "hint": "Which mechanism is completely hidden from `document.*` APIs in JavaScript?",
-              "explanation": "`localStorage`, `sessionStorage`, and `IndexedDB` are all readable by any XSS script running on the origin; `HttpOnly` cookies are not."
+              "hint": "Non-ASCII symbols take multiple bytes in UTF-8.",
+              "explanation": "The euro sign `€` encodes to 3 UTF-8 bytes (`0xE2 0x82 0xAC`), which `TextEncoder` handles accurately."
             },
             {
               "type": "fill_in_blank",
-              "id": "je6-s3",
-              "prompt": "Hide the session cookie from `document.cookie`.",
-              "template_segments": ["Set-Cookie: sid=abc; Secure; SameSite=Lax; ", ""],
-              "blanks": [{ "id": "attr", "answer": "HttpOnly" }],
-              "word_bank": ["HttpOnly", "ReadOnly", "NoScript", "Private"],
-              "hint": "Restricts the cookie strictly to HTTP transport.",
-              "explanation": "`HttpOnly` stops client-side scripts from exfiltrating the session ID if XSS occurs."
+              "id": "jeb3-s3",
+              "prompt": "Decode a UTF-8 `Uint8Array` back into a JavaScript string.",
+              "template_segments": ["const text = new ", "().decode(bytes);"],
+              "blanks": [{ "id": "cls", "answer": "TextDecoder" }],
+              "word_bank": ["TextDecoder", "TextEncoder", "StringView", "DataView"],
+              "hint": "Inverse companion of `TextEncoder`.",
+              "explanation": "`TextDecoder` handles multi-byte UTF-8 sequences cleanly (including streaming chunks with `{ stream: true }`)."
             }
           ]
         }
       ]
     },
     {
-      "id": "mod-jse-ui",
-      "order_index": 2,
-      "title": "Shadow DOM, Regex & 60fps Frames",
-      "description": "Encapsulate native Web Components, avoid catastrophic regex backtracking (ReDoS), and batch DOM work for smooth 60fps rendering.",
+      "id": "mod-jse-network",
+      "order_index": 3,
+      "title": "Networking & Real-Time Channels",
+      "description": "Catch HTTP 4xx/5xx properly in `fetch()`, cancel stale requests with `AbortController`, and pick WebSockets vs. SSE.",
       "lessons": [
         {
-          "id": "jse-web-components",
+          "id": "jse-fetch-errors",
           "order_index": 0,
-          "title": "Custom Elements & Shadow DOM",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "title": "The `fetch()` 404/500 Trap",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "multiple_choice",
+              "id": "jen1-s1",
+              "prompt": "The server returns HTTP `500`, yet this `catch` block never runs. Why?",
+              "code_snippet": "try { await fetch(\"/api/pay\"); showSuccess(); }\ncatch (err) { showError(err); }",
+              "options": [
+                "`fetch()` only rejects on network failures/aborts; HTTP 4xx/5xx resolve with `res.ok === false`",
+                "`await` hides HTTP errors",
+                "CORS converts 500 to 200",
+                "`fetch()` retries silently forever"
+              ],
+              "correct_index": 0,
+              "hint": "Distinguish a valid HTTP error response from a dropped network connection.",
+              "explanation": "Always check `if (!res.ok) throw new Error(res.status)` before reading `res.json()`."
+            },
+            {
+              "type": "concept_card",
+              "id": "jen1-s2",
+              "title": "Two-Step Fetch Validation",
+              "body_markdown": "Check **`res.ok`** (true only for status `200–299`) immediately after `await fetch(...)`. Body parsing (`res.json()`, `res.text()`) is a **second** async step and consumes the stream once.",
+              "visual_preview": "const res = await fetch(url);\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nreturn res.json();",
+              "key_takeaway": "A response body stream can only be read once."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jen1-s3",
+              "prompt": "Guard against 4xx/5xx HTTP status codes before parsing JSON.",
+              "template_segments": ["if (!res.", ") throw new Error(res.status);"],
+              "blanks": [{ "id": "prop", "answer": "ok" }],
+              "word_bank": ["ok", "success", "valid", "status"],
+              "hint": "Boolean property true for 200–299 status codes.",
+              "explanation": "`res.ok` catches both 4xx client errors and 5xx server errors in one check."
+            }
+          ]
+        },
+        {
+          "id": "jse-abort-cors",
+          "order_index": 1,
+          "title": "`AbortController` & CORS",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je7-s1",
-              "title": "Native Encapsulation Without a Framework",
-              "body_markdown": "Custom Elements extend `HTMLElement` and **must include a hyphen** in their tag name (`brain-badge`) so they never clash with future HTML tags.\n\n**Shadow DOM** (`attachShadow({ mode: \"open\" })`) isolates internal CSS and markup; **`<slot>`** projects caller children safely inside.",
-              "visual_preview": "class BrainBadge extends HTMLElement {\n  constructor() { super(); this.attachShadow({ mode: \"open\" }); }\n}",
-              "key_takeaway": "Clean up timers or listeners inside `disconnectedCallback()` to avoid leaks when elements unmount."
+              "id": "jen2-s1",
+              "title": "Cancel Stale Requests Cleanly",
+              "body_markdown": "In typeahead search, an older slow response can overwrite newer results. Pass **`signal: ctrl.signal`** to `fetch()` and call `ctrl.abort()` when a newer request starts.\n\nCross-origin requests additionally require server-sent **CORS** headers (`Access-Control-Allow-Origin`).",
+              "visual_preview": "ctrl?.abort(); ctrl = new AbortController();\nfetch(url, { signal: ctrl.signal });",
+              "key_takeaway": "Handle `err.name === \"AbortError\"` quietly so intentional cancels never show error banners."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jen2-s2",
+              "prompt": "Create a standard controller to cancel an in-flight `fetch()`.",
+              "template_segments": ["const ctrl = new ", "();"],
+              "blanks": [{ "id": "cls", "answer": "AbortController" }],
+              "word_bank": ["AbortController", "CancelToken", "StopSignal", "FetchGuard"],
+              "hint": "Pairs `{ signal: ctrl.signal }` with `ctrl.abort()`.",
+              "explanation": "`AbortController` works with `fetch()`, event listeners, and custom async APIs."
             },
             {
               "type": "multiple_choice",
-              "id": "je7-s2",
+              "id": "jen2-s3",
+              "prompt": "A cross-origin `fetch()` fails with a CORS error in the browser console. Where must the fix live?",
+              "code_snippet": "fetch(\"https://api.other.com/data\") // blocked by CORS",
+              "options": [
+                "Pass `{ cors: false }` in the client",
+                "On the target server, by sending proper `Access-Control-Allow-Origin` headers",
+                "Wrap the call in `try/catch`",
+                "Switch `fetch` to `GET`"
+              ],
+              "correct_index": 1,
+              "hint": "Browsers enforce the Same-Origin Policy to protect users — clients cannot disable it.",
+              "explanation": "Only the remote server can opt into cross-origin reads via CORS response headers."
+            }
+          ]
+        },
+        {
+          "id": "jse-ws-sse",
+          "order_index": 2,
+          "title": "WebSockets vs. Server-Sent Events",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jen3-s1",
+              "title": "Pick the Simplest Real-Time Transport",
+              "body_markdown": "- **Server-Sent Events (`EventSource`):** one-way server → browser updates over plain HTTP with **automatic reconnection** (ideal for live feeds, AI token streams).\n- **WebSockets (`wss://`):** full-duplex two-way binary/text messaging (ideal for chat, multiplayer games).",
+              "visual_preview": "const es = new EventSource(\"/events\");\nes.onmessage = e => append(e.data);",
+              "key_takeaway": "Don't reach for WebSockets when you only need server-to-client streaming — SSE is simpler and auto-reconnects."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jen3-s2",
+              "prompt": "You only need one-way live stock price updates from server to browser with automatic reconnect. Best fit?",
+              "code_snippet": "// Choose the right real-time protocol",
+              "options": [
+                "Server-Sent Events (`EventSource`)",
+                "WebSockets",
+                "`localStorage` polling",
+                "`document.cookie`"
+              ],
+              "correct_index": 0,
+              "hint": "Works over standard HTTP/HTTPS with built-in reconnect.",
+              "explanation": "SSE (`EventSource`) matches one-way streaming cleanly without WebSocket upgrade or custom reconnect boilerplate."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jen3-s3",
+              "prompt": "Open a browser Server-Sent Events stream.",
+              "template_segments": ["const stream = new ", "(\"/api/stream\");"],
+              "blanks": [{ "id": "cls", "answer": "EventSource" }],
+              "word_bank": ["EventSource", "WebSocket", "FetchStream", "Channel"],
+              "hint": "Native browser API for HTTP server-push events.",
+              "explanation": "`EventSource` parses `text/event-stream` messages and reconnects automatically if the connection drops."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jse-storage-wc",
+      "order_index": 4,
+      "title": "Browser Storage & Web Components",
+      "description": "Defend session tokens with `HttpOnly` cookies, pick `IndexedDB` for offline data, and isolate UI via Shadow DOM.",
+      "lessons": [
+        {
+          "id": "jse-cookies-security",
+          "order_index": 0,
+          "title": "Cookie Security (`HttpOnly` & `SameSite`)",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jes1-s1",
+              "title": "Locking Down Session Cookies",
+              "body_markdown": "Cookies (~4 KB) ride automatically on HTTP requests. Protect auth cookies with three flags:\n- **`HttpOnly`**: hidden from JS (`document.cookie`) to block XSS theft.\n- **`Secure`**: HTTPS only.\n- **`SameSite=Lax/Strict`**: mitigates CSRF attacks.",
+              "visual_preview": "Set-Cookie: sid=abc; HttpOnly; Secure; SameSite=Lax",
+              "key_takeaway": "Never store sensitive session tokens in `localStorage`, where any XSS script can read them."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jes1-s2",
+              "prompt": "Where should a web app store an auth session token to prevent JavaScript XSS from exfiltrating it?",
+              "code_snippet": "// Compare token locations",
+              "options": [
+                "`localStorage`",
+                "`sessionStorage`",
+                "An `HttpOnly; Secure; SameSite` cookie",
+                "`IndexedDB`"
+              ],
+              "correct_index": 2,
+              "hint": "Only one option is completely invisible to `document.*` APIs.",
+              "explanation": "`localStorage`, `sessionStorage`, and `IndexedDB` are all accessible to injected JS; `HttpOnly` cookies are not."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jes1-s3",
+              "prompt": "Hide the auth cookie from `document.cookie`.",
+              "template_segments": ["Set-Cookie: sid=abc; Secure; SameSite=Lax; ", ""],
+              "blanks": [{ "id": "attr", "answer": "HttpOnly" }],
+              "word_bank": ["HttpOnly", "ReadOnly", "NoJS", "Private"],
+              "hint": "Restricts cookie visibility strictly to HTTP transport.",
+              "explanation": "`HttpOnly` stops client scripts from reading the cookie even if XSS occurs."
+            }
+          ]
+        },
+        {
+          "id": "jse-storage-idb",
+          "order_index": 1,
+          "title": "`localStorage` vs. `IndexedDB`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jes2-s1",
+              "title": "Pick by Size & Blocking Cost",
+              "body_markdown": "**`localStorage` / `sessionStorage`** (~5 MB) are **synchronous string-only** stores — great for tiny UI preferences like theme mode, poor for large JSON (blocks the UI thread).\n\n**`IndexedDB`** is **asynchronous**, transactional, indexed, and stores large structured objects and `Blob`s.",
+              "visual_preview": "localStorage.setItem(\"theme\", \"mocha\"); // tiny string OK",
+              "key_takeaway": "Keep `localStorage` small; use `IndexedDB` for offline-first datasets."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jes2-s2",
+              "prompt": "Which browser store is asynchronous, transactional, and indexed for large offline caches?",
+              "code_snippet": "// Store 50 MB of cached lessons offline",
+              "options": ["document.cookie", "localStorage", "sessionStorage", "IndexedDB"],
+              "correct_index": 3,
+              "hint": "Won't freeze the main thread when storing large structured data.",
+              "explanation": "`IndexedDB` handles structured clones, secondary indexes, and large offline quotas asynchronously."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jes2-s3",
+              "prompt": "Persist a tiny UI setting inside `localStorage`.",
+              "template_segments": ["localStorage.", "(\"theme\", \"latte\");"],
+              "blanks": [{ "id": "fn", "answer": "setItem" }],
+              "word_bank": ["setItem", "put", "write", "save"],
+              "hint": "Standard Web Storage write method.",
+              "explanation": "`localStorage.setItem(key, value)` stores string key-value pairs synchronously across tabs and reloads."
+            }
+          ]
+        },
+        {
+          "id": "jse-web-components",
+          "order_index": 2,
+          "title": "Custom Elements & Shadow DOM",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jes3-s1",
+              "title": "Native UI Encapsulation",
+              "body_markdown": "Custom Elements extend `HTMLElement` and **must contain a hyphen** (`brain-badge`) so they never clash with future HTML tags.\n\n**Shadow DOM** (`this.attachShadow({ mode: \"open\" })`) scopes CSS and markup internally while `<slot>` projects caller content.",
+              "visual_preview": "customElements.define(\"brain-badge\", BrainBadge);",
+              "key_takeaway": "Release timers/listeners inside `disconnectedCallback()` to prevent leaks when unmounted."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jes3-s2",
               "prompt": "Why does `customElements.define(\"badge\", Badge)` throw a `SyntaxError`?",
               "code_snippet": "customElements.define(\"badge\", Badge);",
               "options": [
                 "Names must be uppercase",
                 "Custom element names must contain at least one hyphen (`-`)",
                 "`badge` is a reserved SVG tag",
-                "You must pass `{ shadow: true }`"
+                "Shadow DOM must be attached first"
               ],
               "correct_index": 1,
-              "hint": "How does HTML guarantee future standard tags never break existing custom components?",
-              "explanation": "The spec reserves single-word names for HTML itself; custom elements must use a hyphenated lowercase name like `brain-badge`."
+              "hint": "Single-word tag names are reserved for HTML itself.",
+              "explanation": "Use a hyphenated lowercase name like `brain-badge`."
             },
             {
               "type": "fill_in_blank",
-              "id": "je7-s3",
-              "prompt": "Create an isolated Shadow DOM subtree inside a custom element.",
+              "id": "jes3-s3",
+              "prompt": "Attach an encapsulated Shadow DOM root to a custom element.",
               "template_segments": ["const root = this.", "({ mode: \"open\" });"],
               "blanks": [{ "id": "fn", "answer": "attachShadow" }],
               "word_bank": ["attachShadow", "createShadow", "mountRoot", "bindDOM"],
               "hint": "Standard `HTMLElement` method returning a `ShadowRoot`.",
-              "explanation": "`attachShadow({ mode: \"open\" })` scopes CSS rules cleanly inside the component while allowing inspection via `el.shadowRoot`."
+              "explanation": "`attachShadow({ mode: \"open\" })` isolates component styles cleanly while keeping `el.shadowRoot` inspectable."
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "mod-jse-regex-perf",
+      "order_index": 5,
+      "title": "Regex Internals & 60fps Frames",
+      "description": "Stop greedy over-matching, apply zero-width lookarounds safely without ReDoS, and hit smooth 60fps with `rAF` and observers.",
+      "lessons": [
         {
-          "id": "jse-regex-mastery",
-          "order_index": 1,
-          "title": "Lazy Quantifiers, Lookbehind & ReDoS",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "id": "jse-regex-lazy",
+          "order_index": 0,
+          "title": "Greedy vs. Lazy Quantifiers",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je8-s1",
-              "title": "Precision Matching & Avoiding Thread Freezes",
-              "body_markdown": "Quantifiers (`+`, `*`) are **greedy** by default — `\"(.+)\"` swallows from the first quote to the *last*. Add `?` (`+?`) to make them **lazy**.\n\n**Lookbehind (`(?<=...)`)** checks preceding context without consuming it. Avoid nested unbounded quantifiers like `(a+)+$`, which cause exponential backtracking (**ReDoS**) on failing input.",
-              "visual_preview": "/\"(.+?)\"/g              // lazy: stops at each closing quote\n/(?<=\\$)\\d+/.exec(\"$99\") // [\"99\"]",
-              "key_takeaway": "Nested quantifiers like `(a+)+$` can freeze the JS event loop in O(2ⁿ) time on crafted inputs."
+              "id": "jer1-s1",
+              "title": "Why `.+` Swallows Too Much",
+              "body_markdown": "Quantifiers (`+`, `*`) are **greedy** by default — expanding to the *last* match possible. Appending **`?`** (`+?`, `*?`) switches to **lazy** mode, stopping at the shortest valid match.",
+              "visual_preview": "/\"(.+)\"/  -> 'one\" and \"two'\n/\"(.+?)\"/ -> 'one'",
+              "key_takeaway": "Negated character classes like `[^\"]+` are even faster and safer than lazy `.+?`."
             },
             {
               "type": "multiple_choice",
-              "id": "je8-s2",
+              "id": "jer1-s2",
               "prompt": "What does `/\"(.+)\"/.exec('a \"one\" and \"two\"')[1]` capture?",
-              "code_snippet": "/\"(.+)\"/.exec('a \"one\" and \"two\"')[1];",
-              "options": [
-                "\"one\"",
-                "\"one\" and \"two\"",
-                "\"two\"",
-                "null"
-              ],
+              "code_snippet": "/\"(.+)\"/.exec('a \"one\" and \"two\"')[1]",
+              "options": ["\"one\"", "\"one\" and \"two\"", "\"two\"", "null"],
               "correct_index": 1,
-              "hint": "Is `.+` greedy or lazy without a trailing `?`?",
-              "explanation": "Greedy `.+` expands as far as possible and matches `one\" and \"two`. Use `.+?` (or `[^\"]+`) to stop at the first closing quote."
+              "hint": "`.+` is greedy without a trailing `?`.",
+              "explanation": "Greedy `.+` expands to the very last quote, capturing `one\" and \"two`."
             },
             {
               "type": "fill_in_blank",
-              "id": "je8-s3",
-              "prompt": "Switch `.+` from greedy to lazy so it captures only the first quoted phrase.",
+              "id": "jer1-s3",
+              "prompt": "Make `.+` lazy so it stops at the first closing quote.",
               "template_segments": ["const re = /\"(.+", ")\"/g;"],
               "blanks": [{ "id": "q", "answer": "?" }],
               "word_bank": ["?", "!", "*", "$"],
-              "hint": "Single modifier appended directly after `+` or `*`.",
-              "explanation": "`+?` matches the shortest valid substring instead of greedily spanning multiple quoted segments."
+              "hint": "Quantifier modifier that enables shortest-match mode.",
+              "explanation": "`+?` stops at the nearest closing quote instead of swallowing intervening text."
             }
           ]
         },
         {
-          "id": "jse-perf-observers",
-          "order_index": 2,
-          "title": "60fps Frames, Observers & Big-O",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "id": "jse-regex-lookaround",
+          "order_index": 1,
+          "title": "Lookarounds & ReDoS Safety",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "je9-s1",
-              "title": "Respect the 16ms Frame Budget",
-              "body_markdown": "To hit 60fps, JS + style + layout + paint must finish inside **~16.6ms**.\n- Drive animations with **`requestAnimationFrame`** (synced to display refresh & paused in hidden tabs).\n- Use **`MutationObserver`** to react to DOM changes in a single batched microtask — and always call `.disconnect()` on teardown.",
-              "visual_preview": "const obs = new MutationObserver(batch => handle(batch));\nobs.observe(el, { childList: true });",
-              "key_takeaway": "Batch DOM reads before writes to prevent forced synchronous layout thrashing."
+              "id": "jer2-s1",
+              "title": "Zero-Width Context & Backtracking Bombs",
+              "body_markdown": "**Lookahead (`(?=...)`)** and **Lookbehind (`(?<=...)`)** verify surrounding text *without consuming it*.\n\n**ReDoS warning:** nested ambiguous quantifiers like `(a+)+$` trigger exponential `O(2ⁿ)` backtracking on failing input — freezing the JS thread!",
+              "visual_preview": "/(?<=\\$)\\d+/.exec(\"Price: $42\")[0] // \"42\"",
+              "key_takeaway": "Always test regexes on long non-matching strings before running them on user input."
             },
             {
               "type": "multiple_choice",
-              "id": "je9-s2",
-              "prompt": "Why does `setInterval(animate, 16)` drop frames and drain battery compared to `requestAnimationFrame`?",
-              "code_snippet": "requestAnimationFrame(drawNextFrame);",
+              "id": "jer2-s2",
+              "prompt": "What does `/(?<=\\$)\\d+/.exec(\"Cost: $99\")?.[0]` return?",
+              "code_snippet": "/(?<=\\$)\\d+/.exec(\"Cost: $99\")?.[0]",
+              "options": ["\"$99\"", "\"99\"", "\"$\"", "undefined"],
+              "correct_index": 1,
+              "hint": "Lookbehind asserts `$` is present without including it in the match.",
+              "explanation": "Positive lookbehind matches only the digits `\"99\"` following `$`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jer2-s3",
+              "prompt": "Which pattern risks **catastrophic backtracking (ReDoS)** on `\"aaaaaaaaaaaaaaaa!\"`?",
+              "code_snippet": "// Spot the O(2^n) regex",
               "options": [
-                "`setInterval` cannot update CSS transforms",
-                "Timers aren't aligned to display vsync and keep firing inside background tabs",
-                "`requestAnimationFrame` skips layout calculation",
-                "`setInterval` runs synchronously before Promises"
+                "/^a+$/",
+                "/^(a+)+$/",
+                "/^\\d{4}-\\d{2}-\\d{2}$/",
+                "/^[^\"]+$/"
               ],
               "correct_index": 1,
-              "hint": "Consider both screen refresh alignment and tab visibility.",
-              "explanation": "`requestAnimationFrame` fires right before each repaint and pauses automatically in hidden tabs."
+              "hint": "Look for a repeating quantifier nested directly inside another quantifier.",
+              "explanation": "`(a+)+$` creates exponentially many ways to partition the `a`s when the trailing `!` forces failure."
+            }
+          ]
+        },
+        {
+          "id": "jse-raf-observers",
+          "order_index": 2,
+          "title": "`rAF`, `MutationObserver` & Big-O",
+          "estimated_minutes": 5,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jer3-s1",
+              "title": "Respect the 16.6ms Frame Budget",
+              "body_markdown": "To maintain 60fps, drive animations with **`requestAnimationFrame`** (synced to display vsync and paused in hidden tabs).\n\nUse **`MutationObserver`** to react to DOM changes in one batched microtask — and always call `.disconnect()` on teardown.",
+              "visual_preview": "const obs = new MutationObserver(batch => handle(batch));",
+              "key_takeaway": "Batch DOM reads before writes to avoid forced synchronous layout thrashing."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jer3-s2",
+              "prompt": "Why does `requestAnimationFrame` outperform `setInterval(draw, 16)` for smooth animation?",
+              "code_snippet": "requestAnimationFrame(drawNextFrame);",
+              "options": [
+                "Runs on a separate GPU-only JS thread",
+                "Aligns with display refresh and automatically pauses in background tabs",
+                "Skips CSS painting",
+                "Disables garbage collection"
+              ],
+              "correct_index": 1,
+              "hint": "Consider vsync alignment and battery usage.",
+              "explanation": "`requestAnimationFrame` avoids dropped/wasted frames by firing right before each browser repaint."
             },
             {
               "type": "procedural_drill",
-              "id": "je9-s3",
+              "id": "jer3-s3",
               "template_id": "tpl-jse-bigo",
               "difficulty": "beginner",
               "question_count": 3

@@ -3,100 +3,229 @@
   "manifest": {
     "id": "js-intermediate",
     "title": "Modern JavaScript Deep Dive",
-    "subtitle": "Trace closures and lexical `this`, navigate prototypes and private class fields, structure ES modules, and master Promises, the event loop, and event delegation (javascript.info).",
+    "subtitle": "Master iterables, Map/Set, closures, `this`, prototypes, classes, ES modules, Promises, the event loop, and event delegation through short atomic steps (javascript.info).",
     "category": "JavaScript",
     "difficulty": "Intermediate",
     "version": 1,
-    "module_count": 3,
-    "lesson_count": 9,
-    "estimated_minutes": 55,
+    "module_count": 6,
+    "lesson_count": 18,
+    "estimated_minutes": 72,
     "storage_path": "js-intermediate/v1/bundle.json",
     "bundle_sha256": "",
     "accent_hex": "#94E2D5"
   },
   "modules": [
     {
-      "id": "mod-jsi-functions",
+      "id": "mod-jsi-collections",
       "order_index": 0,
-      "title": "Execution Context, Closures & `this`",
-      "description": "Predict call-stack limits, diagnose classic closure loop bugs, and keep `this` intact across callbacks.",
+      "title": "Iterables, `Map` & `Set`",
+      "description": "Use the iteration protocol, pick `Map`/`Set` over plain objects for dynamic keys, and inspect objects cleanly.",
       "lessons": [
         {
-          "id": "jsi-recursion-rest",
+          "id": "jsi-iterables",
           "order_index": 0,
-          "title": "Call Stack, Rest & Spread",
-          "estimated_minutes": 5,
-          "xp_reward": 30,
+          "title": "The Iteration Protocol",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "ji1-s1",
-              "title": "Two Roles for `...` & Stack Frames",
-              "body_markdown": "Each recursive call pushes a frame onto the **call stack**; omitting or missing a base case overflows the stack (`RangeError`).\n\nThe `...` syntax depends on position:\n- **Rest** (in parameters): gathers remaining arguments into a real `Array` (must be last).\n- **Spread** (in calls/literals): expands an iterable into individual items.",
-              "visual_preview": "const max = (...nums) => Math.max(...nums);\n// rest gathers args      spread expands array",
-              "key_takeaway": "Rest collects into an array; spread unpacks out of an iterable — one operator, opposite directions."
+              "id": "jic1-s1",
+              "title": "Why `for...of` Works on Strings & Arrays",
+              "body_markdown": "Any object implementing **`[Symbol.iterator]()`** (returning `{ next() { return { value, done }; } }`) is iterable — so it works with `for...of`, spread (`...`), and destructuring.\n\nPlain objects `{ a: 1 }` are **not** iterable by default.",
+              "visual_preview": "for (const ch of \"Hi!\") console.log(ch);\nconst arr = Array.from(iterable);",
+              "key_takeaway": "Use `Array.from(iterable)` to turn any iterable (or array-like NodeList) into a real `Array`."
             },
             {
               "type": "multiple_choice",
-              "id": "ji1-s2",
-              "prompt": "What happens when `function bad(a, ...rest, b) {}` is parsed?",
-              "code_snippet": "function bad(a, ...rest, b) {\n  return rest.length;\n}",
+              "id": "jic1-s2",
+              "prompt": "What happens if you run `for (const v of { a: 1, b: 2 })`?",
+              "code_snippet": "for (const v of { a: 1, b: 2 }) console.log(v);",
               "options": [
-                "Valid — `b` receives the final argument",
-                "SyntaxError — a rest parameter must be the last parameter",
-                "`rest` becomes empty when `b` is supplied",
-                "Valid only in non-strict mode"
+                "Logs 1, then 2",
+                "Logs \"a\", then \"b\"",
+                "Throws TypeError — plain objects are not iterable",
+                "Loops zero times silently"
               ],
-              "correct_index": 1,
-              "hint": "How would the engine know where `...rest` stops collecting?",
-              "explanation": "JS requires the rest parameter to be final. Putting any parameter after `...rest` is always a `SyntaxError`."
+              "correct_index": 2,
+              "hint": "Check whether plain objects implement `[Symbol.iterator]`.",
+              "explanation": "Plain objects lack `[Symbol.iterator]`. Use `Object.values(obj)` or `Object.entries(obj)` with `for...of`."
             },
             {
               "type": "fill_in_blank",
-              "id": "ji1-s3",
-              "prompt": "Pass all elements of `scores` as separate arguments to `Math.max`.",
-              "template_segments": ["const best = Math.max(", "scores);"],
-              "blanks": [{ "id": "op", "answer": "..." }],
-              "word_bank": ["...", "[]", "*", "=>"],
-              "hint": "Expands an iterable into positional call arguments.",
-              "explanation": "Spread (`...scores`) unpacks the array so `Math.max` receives numbers instead of an array (which would yield `NaN`)."
+              "id": "jic1-s3",
+              "prompt": "Convert an iterable or `NodeList` into a real `Array`.",
+              "template_segments": ["const list = Array.", "(document.querySelectorAll(\"p\"));"],
+              "blanks": [{ "id": "fn", "answer": "from" }],
+              "word_bank": ["from", "of", "cast", "parse"],
+              "hint": "Static method on `Array` that accepts iterables and array-likes.",
+              "explanation": "`Array.from()` creates a new Array instance so you can call `.map()`, `.filter()`, and `.reduce()`."
             }
           ]
         },
         {
-          "id": "jsi-closures-lexical",
+          "id": "jsi-map-set",
+          "order_index": 1,
+          "title": "`Map` & `Set` Collections",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jic2-s1",
+              "title": "Any-Key Dictionaries & Unique Sets",
+              "body_markdown": "Plain objects `{}` convert all keys to strings — colliding when you use objects as keys (`[object Object]`).\n\n**`Map`** accepts *any* key type (objects, numbers, functions) and tracks `.size`. **`Set`** stores unique values in insertion order.",
+              "visual_preview": "const counts = new Map();\ncounts.set(userObj, 3);\nconst uniq = [...new Set([1, 2, 2, 3])]; // [1, 2, 3]",
+              "key_takeaway": "`[...new Set(arr)]` deduplicates arrays in one clean line."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jic2-s2",
+              "prompt": "Why does using two distinct objects as keys in `{}` overwrite the first entry?",
+              "code_snippet": "const obj = {};\nobj[{ id: 1 }] = \"A\";\nobj[{ id: 2 }] = \"B\";\nconsole.log(obj[{ id: 1 }]);",
+              "options": [
+                "Plain objects convert keys to strings, so both become `\"[object Object]\"`",
+                "Object keys must be uppercase",
+                "Assigning objects as keys throws a warning and drops the first",
+                "Keys are compared deeply by value"
+              ],
+              "correct_index": 0,
+              "hint": "What does `String({ id: 1 })` return?",
+              "explanation": "Both keys stringify to `\"[object Object]\"`, logging `\"B\"`. Use `new Map()` whenever keys aren't strings/symbols."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jic2-s3",
+              "prompt": "Remove duplicate values from `tags` cleanly.",
+              "template_segments": ["const unique = [...new ", "(tags)];"],
+              "blanks": [{ "id": "cls", "answer": "Set" }],
+              "word_bank": ["Set", "Map", "Array", "Object"],
+              "hint": "Collection that keeps only unique entries.",
+              "explanation": "`new Set(tags)` discards duplicates while preserving insertion order, and `[...]` spreads it back into an array."
+            }
+          ]
+        },
+        {
+          "id": "jsi-dates-keys",
+          "order_index": 2,
+          "title": "`Object.entries` & `Date` Gotcha",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jic3-s1",
+              "title": "Transform Objects & Avoid Zero-Indexed Months",
+              "body_markdown": "To run array methods on an object, turn it into `[key, value]` pairs with **`Object.entries(obj)`**, transform, and rebuild with **`Object.fromEntries(pairs)`**.\n\n**`Date` gotcha:** months in `new Date(year, month, day)` are **0-indexed** (`0` = January, `11` = December).",
+              "visual_preview": "Object.fromEntries(\n  Object.entries(prices).map(([k, v]) => [k, v * 2])\n);",
+              "key_takeaway": "Use `Date.now()` (or ISO strings) for timestamps, and remember month `0` means January."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jic3-s2",
+              "prompt": "Which date does `new Date(2026, 0, 15)` represent?",
+              "code_snippet": "const d = new Date(2026, 0, 15);",
+              "options": [
+                "Invalid Date",
+                "January 15, 2026",
+                "December 15, 2025",
+                "January 1, 2026"
+              ],
+              "correct_index": 1,
+              "hint": "Months start counting at 0, days at 1.",
+              "explanation": "Month `0` is January! Passing `1` gives February."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jic3-s3",
+              "prompt": "Rebuild an object from an array of `[key, value]` pairs.",
+              "template_segments": ["const doubled = Object.", "(pairs);"],
+              "blanks": [{ "id": "fn", "answer": "fromEntries" }],
+              "word_bank": ["fromEntries", "entries", "assign", "values"],
+              "hint": "The exact inverse of `Object.entries`.",
+              "explanation": "`Object.fromEntries()` converts key-value pair arrays or `Map`s straight into plain objects."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsi-functions",
+      "order_index": 1,
+      "title": "Scope, Closures & `this`",
+      "description": "Distinguish rest from spread, diagnose closure loop bugs, and keep `this` bound across callbacks.",
+      "lessons": [
+        {
+          "id": "jsi-recursion-stack",
+          "order_index": 0,
+          "title": "Call Stack, Rest & Spread",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jif1-s1",
+              "title": "Stack Frames & Dual-Purpose `...`",
+              "body_markdown": "Each recursive call pushes a frame onto the **call stack** until reaching a base case; unbounded recursion throws `RangeError`.\n\n**Rest (`...args`)** in parameters *gathers* trailing arguments into an `Array` (must be last). **Spread (`...arr`)** in calls/literals *expands* an iterable.",
+              "visual_preview": "const max = (...nums) => Math.max(...nums);",
+              "key_takeaway": "Rest packs into an array; spread unpacks out of an iterable."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jif1-s2",
+              "prompt": "What happens when `function bad(a, ...rest, b) {}` is parsed?",
+              "code_snippet": "function bad(a, ...rest, b) { return rest.length; }",
+              "options": [
+                "Valid — `b` receives the final argument",
+                "SyntaxError — rest parameter must be last",
+                "`rest` becomes empty when `b` is passed",
+                "Valid only outside strict mode"
+              ],
+              "correct_index": 1,
+              "hint": "How could JS tell where `...rest` ends?",
+              "explanation": "JS always requires rest parameters to be final in the parameter list."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jif1-s3",
+              "prompt": "Expand `scores` into separate arguments for `Math.max`.",
+              "template_segments": ["const best = Math.max(", "scores);"],
+              "blanks": [{ "id": "op", "answer": "..." }],
+              "word_bank": ["...", "[]", "*", "=>"],
+              "hint": "Unpacks an iterable into positional call arguments.",
+              "explanation": "`Math.max(...scores)` passes each number individually; `Math.max(scores)` returns `NaN`."
+            }
+          ]
+        },
+        {
+          "id": "jsi-closures-loop",
           "order_index": 1,
           "title": "Closures & The Loop Trap",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "estimated_minutes": 5,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "multiple_choice",
-              "id": "ji2-s1",
-              "prompt": "What does this classic interview trap print after 10ms?",
+              "id": "jif2-s1",
+              "prompt": "Predict the output after 10ms.",
               "code_snippet": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 10);\n}",
-              "options": [
-                "0, 1, 2",
-                "3, 3, 3",
-                "0, 0, 0",
-                "undefined, undefined, undefined"
-              ],
+              "options": ["0, 1, 2", "3, 3, 3", "0, 0, 0", "undefined, undefined, undefined"],
               "correct_index": 1,
-              "hint": "How many `i` variables exist when using `var` — one shared, or three separate?",
-              "explanation": "`var` is function-scoped, so all 3 closures share **one** `i` which already equals `3` when the timers run. Switching to `let` creates a fresh binding per iteration, printing `0, 1, 2`."
+              "hint": "Ask how many `i` bindings exist when declared with `var`.",
+              "explanation": "`var` is function-scoped, so all 3 callbacks share one `i` that equals `3` when timers fire. Using `let` fixes it to `0, 1, 2`."
             },
             {
               "type": "concept_card",
-              "id": "ji2-s2",
-              "title": "Closures Capture Bindings, Not Snapshots",
-              "body_markdown": "A **closure** retains a live link to its outer lexical environment even after the outer function returns.\n\nEach factory call allocates a **separate** environment — which is how private counters and memoization caches keep isolated state without classes.",
-              "visual_preview": "for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 10); // 0, 1, 2!\n}",
-              "key_takeaway": "Closures capture live variables, not values frozen at creation time."
+              "id": "jif2-s2",
+              "title": "Closures Capture Live Bindings",
+              "body_markdown": "A **closure** retains a live reference to its outer lexical environment after the outer function returns — powering private counters and memoization caches.\n\nEach factory call creates a brand-new, isolated environment.",
+              "visual_preview": "for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 10); // 0, 1, 2\n}",
+              "key_takeaway": "Closures hold live variable links, not frozen snapshots."
             },
             {
               "type": "order_blocks",
-              "id": "ji2-s3",
-              "prompt": "Build a closure-backed memoization helper by ordering these lines.",
+              "id": "jif2-s3",
+              "prompt": "Order the lines of a closure-backed memoizer.",
               "blocks": [
                 { "id": "b_sig", "text": "function memoize(fn) {" },
                 { "id": "b_cache", "text": "  const cache = new Map();" },
@@ -104,132 +233,256 @@
                 { "id": "b_body", "text": "    if (!cache.has(x)) cache.set(x, fn(x)); return cache.get(x); } }" }
               ],
               "correct_order": ["b_sig", "b_cache", "b_ret", "b_body"],
-              "hint": "`cache` must live in the outer function so it persists across calls to the returned wrapper.",
-              "explanation": "If `cache` were declared inside the inner arrow function, it would reset on every call and never hit."
+              "hint": "Place `cache` in the outer scope so every call shares it.",
+              "explanation": "Declaring `cache` inside the outer function lets the returned arrow reuse results across invocations."
             }
           ]
         },
         {
           "id": "jsi-call-apply-bind",
           "order_index": 2,
-          "title": "Losing & Locking `this`",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "title": "Decorators, `call`, `apply` & `bind`",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "ji3-s1",
-              "title": "Detached Methods Lose Their Receiver",
-              "body_markdown": "In JS, `this` depends on the **call site**, not where a method was defined. Passing `setTimeout(user.sayHi, 10)` detaches `sayHi` from `user`, making `this` `undefined` in strict mode!\n\nFix it with **`bind(user)`** (returns a bound copy), `call`/`apply` (calls immediately), or an **arrow function** (inherits lexical `this`).",
-              "visual_preview": "setTimeout(user.sayHi, 10);            // this is lost!\nsetTimeout(user.sayHi.bind(user), 10); // this === user",
-              "key_takeaway": "Arrow functions never rebind `this` — great for callbacks, wrong for object methods that rely on dynamic `this`."
+              "id": "jif3-s1",
+              "title": "Locking `this` Across Callbacks",
+              "body_markdown": "Passing `setTimeout(user.sayHi, 10)` detaches `sayHi` from `user`, leaving `this` as `undefined` in strict mode.\n\nUse **`bind(user)`** to create a permanently bound copy, or **`call`/`apply`** to invoke immediately with explicit `this`. Arrow functions inherit lexical `this` automatically.",
+              "visual_preview": "setTimeout(user.sayHi.bind(user), 10);",
+              "key_takeaway": "Arrow functions are ideal for callbacks, not object methods that rely on dynamic `this`."
             },
             {
               "type": "fill_in_blank",
-              "id": "ji3-s2",
-              "prompt": "Pass `user.greet` to `setTimeout` without losing `this` or invoking it immediately.",
-              "template_segments": ["setTimeout(user.greet.", "(user), 100);"],
+              "id": "jif3-s2",
+              "prompt": "Pass `user.greet` to `setTimeout` with `this` permanently fixed.",
+              "template_segments": ["setTimeout(user.greet.", "(user), 50);"],
               "blanks": [{ "id": "fn", "answer": "bind" }],
               "word_bank": ["call", "apply", "bind", "lock"],
-              "hint": "Unlike `call` and `apply`, this returns a new function to invoke later.",
-              "explanation": "`call`/`apply` invoke `greet` right away (passing its return value to `setTimeout`), whereas `bind` returns a bound function."
+              "hint": "Returns a new bound function without calling it right away.",
+              "explanation": "`call`/`apply` execute immediately, while `bind` returns a callable wrapper."
             },
             {
               "type": "multiple_choice",
-              "id": "ji3-s3",
+              "id": "jif3-s3",
               "prompt": "Why does `const obj = { x: 10, getX: () => this.x }; obj.getX();` fail to return `10`?",
-              "code_snippet": "const obj = {\n  x: 10,\n  getX: () => this.x\n};\nconsole.log(obj.getX());",
+              "code_snippet": "const obj = { x: 10, getX: () => this.x };\nobj.getX();",
               "options": [
-                "Object literals cannot contain arrow functions",
-                "Arrow functions capture outer lexical `this`, not `obj`",
-                "`this.x` is only readable inside a `class`",
-                "Getters must be prefixed with `get`"
+                "Object literals forbid arrow functions",
+                "Arrow functions capture outer lexical `this`, ignoring `obj`",
+                "`this.x` only works inside classes",
+                "Getters require the `get` keyword"
               ],
               "correct_index": 1,
-              "hint": "Ask where the arrow function was lexically defined — object braces don't create a scope.",
-              "explanation": "Arrow functions ignore the `obj.` receiver and inherit `this` from the enclosing scope (module/global). Use shorthand `getX() { return this.x; }`."
+              "hint": "Object literal braces do not create a lexical `this`.",
+              "explanation": "Use method shorthand `getX() { return this.x; }` when a method needs dynamic `this`."
             }
           ]
         }
       ]
     },
     {
-      "id": "mod-jsi-oop",
-      "order_index": 1,
-      "title": "Prototypes, Classes & ES Modules",
-      "description": "Diagnose prototype read/write asymmetry, enforce runtime privacy with `#fields`, and split bundles via dynamic `import()`.",
+      "id": "mod-jsi-prototypes",
+      "order_index": 2,
+      "title": "Property Flags & Prototypes",
+      "description": "Control property writability/enumerability, predict prototype shadowing, and build collision-free dictionaries.",
       "lessons": [
         {
-          "id": "jsi-prototypes",
+          "id": "jsi-descriptors",
           "order_index": 0,
-          "title": "Read Inherits, Write Shadows",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "title": "Property Descriptors & Getters",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "ji4-s1",
-              "title": "Asymmetric Prototype Lookup",
-              "body_markdown": "Every object delegates missing **reads** up its `[[Prototype]]` chain.\n\n**Writes behave differently:** setting `child.flag = true` creates an **own property** on `child` rather than mutating `parent` (unless `parent` defines a setter). Use `Object.hasOwn(obj, key)` to tell own properties apart from inherited ones.",
-              "visual_preview": "const child = Object.create(parent);\nchild.count = 2; // shadows parent.count, doesn't mutate it",
-              "key_takeaway": "Create safe dictionary maps with `Object.create(null)` so keys like `\"toString\"` never collide with `Object.prototype`."
+              "id": "jip1-s1",
+              "title": "Hidden Flags Behind Every Property",
+              "body_markdown": "Each object property carries three flags: **`writable`** (can change?), **`enumerable`** (shows in loops?), and **`configurable`** (can delete/reconfigure?).\n\nComputed **getters/setters** (`get fullName()`) behave like properties while running functions behind the scenes.",
+              "visual_preview": "Object.defineProperty(user, \"id\", { writable: false });",
+              "key_takeaway": "`Object.freeze(obj)` makes all own properties non-writable and non-configurable (shallowly)."
             },
             {
               "type": "multiple_choice",
-              "id": "ji4-s2",
-              "prompt": "Predict `parent.speed` after setting `child.speed = 20`.",
-              "code_snippet": "const parent = { speed: 5 };\nconst child = Object.create(parent);\nchild.speed = 20;\nconsole.log(parent.speed);",
-              "options": [
-                "20 — writes walk up the chain and update `parent`",
-                "5 — writing sets an own property on `child`, leaving `parent` untouched",
-                "Throws TypeError — inherited properties are read-only",
-                "undefined — shadows remove the parent property"
-              ],
+              "id": "jip1-s2",
+              "prompt": "Which flag hides a property from `for...in` and `Object.keys()`?",
+              "code_snippet": "Object.defineProperty(obj, \"secret\", { _____: false });",
+              "options": ["writable", "enumerable", "configurable", "hidden"],
               "correct_index": 1,
-              "hint": "Remember: reads delegate upward, writes land on the receiver.",
-              "explanation": "`parent.speed` remains `5`. Assignment creates a shadowing own property on `child` without modifying `parent`."
+              "hint": "Think 'listed during enumeration'.",
+              "explanation": "Setting `enumerable: false` omits the property from `for...in` and `Object.keys()`."
             },
             {
               "type": "fill_in_blank",
-              "id": "ji4-s3",
-              "prompt": "Safely test if `key` is an own property (even on `Object.create(null)` objects).",
-              "template_segments": ["const own = Object.", "(dict, key);"],
-              "blanks": [{ "id": "fn", "answer": "hasOwn" }],
-              "word_bank": ["hasOwn", "keys", "assign", "is"],
-              "hint": "ES2022 static replacement for `dict.hasOwnProperty(key)`.",
-              "explanation": "`dict.hasOwnProperty` crashes on prototype-less objects (`Object.create(null)`). `Object.hasOwn(dict, key)` works everywhere."
+              "id": "jip1-s3",
+              "prompt": "Shallowly prevent adding, deleting, or editing properties on `config`.",
+              "template_segments": ["Object.", "(config);"],
+              "blanks": [{ "id": "fn", "answer": "freeze" }],
+              "word_bank": ["freeze", "lock", "const", "clone"],
+              "hint": "Stricter than `Object.seal()` — also flips `writable: false`.",
+              "explanation": "`Object.freeze()` makes top-level properties read-only; nested objects stay mutable."
             }
           ]
         },
         {
-          "id": "jsi-classes",
+          "id": "jsi-proto-chain",
           "order_index": 1,
-          "title": "Classes, `super()` & Private Fields",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "title": "Read Inherits, Write Shadows",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
+              "type": "multiple_choice",
+              "id": "jip2-s1",
+              "prompt": "Predict `parent.speed` after setting `child.speed = 20`.",
+              "code_snippet": "const parent = { speed: 5 };\nconst child = Object.create(parent);\nchild.speed = 20;\nconsole.log(parent.speed);",
+              "options": [
+                "20 — writes update the prototype directly",
+                "5 — writing creates a shadowing own property on `child`",
+                "TypeError — inherited fields are read-only",
+                "undefined"
+              ],
+              "correct_index": 1,
+              "hint": "Reads walk up the chain; writes land on the receiver.",
+              "explanation": "Data property writes create an own property on `child`, leaving `parent.speed` at `5`."
+            },
+            {
               "type": "concept_card",
-              "id": "ji5-s1",
-              "title": "Real Privacy & Derived Constructor Order",
-              "body_markdown": "ES6 classes sit cleanly on top of prototypes, with one crucial rule: a subclass constructor **must call `super(...)` before touching `this`**.\n\nPrefix fields with **`#`** (`#balance = 0`) for **runtime-enforced privacy** — unlike `_balance`, outside code cannot read or overwrite `#balance` even via `Object.keys()`.",
-              "visual_preview": "class Wallet {\n  #balance = 0;\n  deposit(n) { this.#balance += n; }\n}",
-              "key_takeaway": "`_name` is only a polite convention; `#name` is enforced by the JS engine itself."
+              "id": "jip2-s2",
+              "title": "How `[[Prototype]]` Delegation Works",
+              "body_markdown": "When reading a missing property, JS walks the `[[Prototype]]` chain until it finds the property or hits `null`.\n\nWrites land directly on the receiver (shadowing the parent) **unless** the parent defines a setter.",
+              "visual_preview": "child ──[[Prototype]]──▶ parent ──▶ Object.prototype ──▶ null",
+              "key_takeaway": "Use `Object.getPrototypeOf(obj)` instead of legacy `__proto__`."
             },
             {
               "type": "fill_in_blank",
-              "id": "ji5-s2",
-              "prompt": "Make `pin` truly private so external code cannot read `card.#pin`.",
-              "template_segments": ["class Card {\n  ", "pin = \"1234\";\n}"],
+              "id": "jip2-s3",
+              "prompt": "Test if `key` lives directly on `obj` (not inherited).",
+              "template_segments": ["Object.", "(obj, key);"],
+              "blanks": [{ "id": "fn", "answer": "hasOwn" }],
+              "word_bank": ["hasOwn", "keys", "is", "in"],
+              "hint": "ES2022 static replacement for `obj.hasOwnProperty(key)`.",
+              "explanation": "`Object.hasOwn()` stays safe even on objects created with `Object.create(null)`."
+            }
+          ]
+        },
+        {
+          "id": "jsi-object-create",
+          "order_index": 2,
+          "title": "Collision-Free Dictionaries",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jip3-s1",
+              "title": "Why `Object.create(null)` Matters",
+              "body_markdown": "Plain objects inherit methods like `toString` and `constructor` from `Object.prototype` — so checking `key in counts` returns `true` for `\"toString\"`!\n\nCreate a truly blank dictionary with **`Object.create(null)`** (no prototype at all).",
+              "visual_preview": "const dict = Object.create(null);\n\"toString\" in dict; // false!",
+              "key_takeaway": "Prefer `Map` for arbitrary keys, or `Object.create(null)` when you must use a plain dictionary."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jip3-s2",
+              "prompt": "What does `\"constructor\" in {}` evaluate to?",
+              "code_snippet": "console.log(\"constructor\" in {});",
+              "options": ["false", "true — inherited from `Object.prototype`", "Throws ReferenceError", "undefined"],
+              "correct_index": 1,
+              "hint": "The `in` operator walks the prototype chain.",
+              "explanation": "It returns `true` because `constructor` lives on `Object.prototype` — a subtle bug when using `{}` as a lookup table."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jip3-s3",
+              "prompt": "Create an object with zero prototype chain.",
+              "template_segments": ["const dict = Object.create(", ");"],
+              "blanks": [{ "id": "arg", "answer": "null" }],
+              "word_bank": ["null", "undefined", "false", "{}"],
+              "hint": "Sentinel value marking the end of a prototype chain.",
+              "explanation": "`Object.create(null)` prevents prototype pollution and inherited-key collisions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsi-classes-mods",
+      "order_index": 3,
+      "title": "Classes & ES Modules",
+      "description": "Enforce runtime encapsulation with `#private`, follow subclass `super()` order, and code-split with dynamic `import()`.",
+      "lessons": [
+        {
+          "id": "jsi-classes-super",
+          "order_index": 0,
+          "title": "Classes, `extends` & `super()`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jim1-s1",
+              "title": "Derived Constructors Need `super()` First",
+              "body_markdown": "ES6 `class` methods live on the constructor's prototype and run in strict mode automatically.\n\nIn a subclass (`class Dog extends Animal`), you **must call `super(...)` before accessing `this`**, because the parent constructor initializes `this`.",
+              "visual_preview": "class Dog extends Animal {\n  constructor(name) { super(name); this.bark = true; }\n}",
+              "key_takeaway": "Classes are not hoisted like function declarations — define before instantiating."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jim1-s2",
+              "prompt": "What happens when `this.name = name` runs before `super()` in a subclass?",
+              "code_snippet": "constructor(name) {\n  this.name = name;\n  super();\n}",
+              "options": [
+                "Works fine if `name` is a string",
+                "ReferenceError — must call super constructor before accessing `this`",
+                "`this.name` is overwritten with `undefined`",
+                "Only fails when targeting ES5"
+              ],
+              "correct_index": 1,
+              "hint": "Derived constructors delegate object creation to the base class.",
+              "explanation": "Accessing `this` before `super()` always throws a `ReferenceError` in JavaScript."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jim1-s3",
+              "prompt": "Call the parent class constructor inside a subclass.",
+              "template_segments": ["constructor(n) { ", "(n); }"],
+              "blanks": [{ "id": "kw", "answer": "super" }],
+              "word_bank": ["super", "parent", "base", "this"],
+              "hint": "Keyword referencing the superclass constructor/methods.",
+              "explanation": "`super(n)` initializes the base instance so `this` becomes usable."
+            }
+          ]
+        },
+        {
+          "id": "jsi-private-static",
+          "order_index": 1,
+          "title": "`#private` Fields & Static Helpers",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jim2-s1",
+              "title": "Engine-Enforced Privacy",
+              "body_markdown": "Leading underscores (`_secret`) are just a naming convention. Prefixing with **`#`** (`#secret = 42`) enforces **true runtime privacy** — external access is a `SyntaxError`.\n\n**`static`** methods belong to the class itself (`User.fromJson(...)`), not individual instances.",
+              "visual_preview": "class Vault {\n  #pin = 1234;\n  static create() { return new Vault(); }\n}",
+              "key_takeaway": "`#private` fields are hidden even from `Object.keys()` and subclass methods."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jim2-s2",
+              "prompt": "Declare a truly private class field enforced by the JS engine.",
+              "template_segments": ["class Wallet {\n  ", "balance = 0;\n}"],
               "blanks": [{ "id": "sigil", "answer": "#" }],
               "word_bank": ["#", "_", "private ", "const "],
-              "hint": "Single symbol built into ES2022 classes for hard privacy.",
-              "explanation": "A leading `#` makes the field genuinely inaccessible outside `Card` — external reads throw a `SyntaxError`."
+              "hint": "Single hash prefix added in ES2022.",
+              "explanation": "`#balance` cannot be read or mutated from outside `Wallet`."
             },
             {
               "type": "interactive_diagram",
-              "id": "ji5-s3",
-              "prompt": "A class encapsulates a sorted array and runs binary search internally. Trace finding `23` and verify the first midpoint.",
+              "id": "jim2-s3",
+              "prompt": "A class encapsulates a sorted array and runs binary search privately. Trace finding `23` and verify the first midpoint index.",
               "diagram": {
                 "kind": "algorithm_stepper",
                 "algorithm": "binary_search",
@@ -244,51 +497,51 @@
                   }
                 ]
               },
-              "goal_description": "Identify the first midpoint index.",
+              "goal_description": "Verify the first midpoint index.",
               "hint": "Compute `(0 + 6) / 2`.",
-              "explanation": "Index `3` holds `19 < 23`, so the search discards the left half and narrows to indices `4..=6`."
+              "explanation": "Index `3` holds `19 < 23`, discarding the left half in O(log n) time."
             }
           ]
         },
         {
           "id": "jsi-es-modules",
           "order_index": 2,
-          "title": "ES Modules & Lazy `import()`",
-          "estimated_minutes": 5,
-          "xp_reward": 25,
+          "title": "ES Modules & Dynamic `import()`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "ji6-s1",
-              "title": "Evaluated Once, Loaded on Demand",
-              "body_markdown": "ES Modules (`import`/`export`) are strict by default, isolated in module scope, and **executed only once** — all importers share the same live read-only bindings.\n\nUse dynamic **`import(\"./heavy.js\")`** inside event handlers to split code and load optional features only when needed.",
-              "visual_preview": "button.onclick = async () => {\n  const { exportPdf } = await import(\"./pdf.js\");\n  exportPdf();\n};",
-              "key_takeaway": "Static `import` enables tree-shaking; dynamic `import()` returns a Promise for lazy code-splitting."
+              "id": "jim3-s1",
+              "title": "Execute Once, Load Lazily",
+              "body_markdown": "ES Modules run in strict mode, have isolated scope, and **execute once** — every importer shares the same cached live read-only bindings.\n\nDynamic **`import(\"./pdf.js\")`** returns a `Promise` so heavy features load only on demand.",
+              "visual_preview": "const { exportPdf } = await import(\"./pdf.js\");",
+              "key_takeaway": "Static `import` powers tree-shaking; dynamic `import()` powers code-splitting."
             },
             {
               "type": "multiple_choice",
-              "id": "ji6-s2",
-              "prompt": "If `a.js` and `b.js` both import `config.js`, how many times does `config.js`'s top-level code run?",
+              "id": "jim3-s2",
+              "prompt": "If both `a.js` and `b.js` import `config.js`, how many times does `config.js`'s top-level code run?",
               "code_snippet": "// a.js: import \"./config.js\";\n// b.js: import \"./config.js\";",
               "options": [
                 "Twice — once per importer",
-                "Once — modules execute once and share cached exports",
-                "Zero times until a function is called",
-                "Once per browser tab event"
+                "Once — module evaluation is cached",
+                "Zero times until exported functions run",
+                "Once per event loop tick"
               ],
               "correct_index": 1,
-              "hint": "Module loaders cache evaluated modules by URL.",
-              "explanation": "A module's top-level initialization executes exactly once; subsequent imports reuse the same live bindings."
+              "hint": "ES module loaders cache modules by URL.",
+              "explanation": "Top-level initialization runs once and subsequent imports reuse the same live bindings."
             },
             {
               "type": "fill_in_blank",
-              "id": "ji6-s3",
-              "prompt": "Expose `formatPrice` as a named export for other modules.",
+              "id": "jim3-s3",
+              "prompt": "Expose `formatPrice` as a named export.",
               "template_segments": ["", " function formatPrice(n) { return `$${n}`; }"],
               "blanks": [{ "id": "kw", "answer": "export" }],
-              "word_bank": ["export", "public", "module", "return"],
+              "word_bank": ["export", "public", "module", "share"],
               "hint": "Standard ES module keyword.",
-              "explanation": "Named exports make dependencies explicit and allow bundlers to drop unused exports via tree-shaking."
+              "explanation": "Named exports are explicit and allow bundlers to drop unused code."
             }
           ]
         }
@@ -296,44 +549,81 @@
     },
     {
       "id": "mod-jsi-async",
-      "order_index": 2,
-      "title": "Promises, Event Loop & Delegation",
-      "description": "Choose the right Promise combinator, predict microtask vs. macrotask ordering, and fix broken delegated click handlers.",
+      "order_index": 4,
+      "title": "Promises, `async/await` & Event Loop",
+      "description": "Handle async chains without swallowed errors, pick the right combinator, and predict microtask vs. macrotask order.",
       "lessons": [
         {
-          "id": "jsi-promises",
+          "id": "jsi-promise-chain",
           "order_index": 0,
-          "title": "Choosing Promise Combinators",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "title": "Promise States & Chaining",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
           "steps": [
             {
               "type": "concept_card",
-              "id": "ji7-s1",
-              "title": "Match Failure Policy to Combinator",
-              "body_markdown": "A `Promise` settles **once** (`fulfilled` or `rejected`). Pick your combinator by how partial failure should behave:\n- **`Promise.all`**: all-or-nothing (rejects as soon as 1 fails).\n- **`Promise.allSettled`**: never short-circuits; returns every outcome.\n- **`Promise.race`**: settles with whichever finishes first.",
-              "visual_preview": "const [profile, feed] = await Promise.allSettled([getP(), getF()]);",
-              "key_takeaway": "Use `all` when every response is mandatory; use `allSettled` when partial UI degradation is better than a blank screen."
+              "id": "jia1-s1",
+              "title": "Settled Once, Chained Flat",
+              "body_markdown": "A `Promise` starts `pending` and settles **once** as `fulfilled` or `rejected` (any later `resolve`/`reject` calls are ignored).\n\nReturning a value (or another Promise) inside `.then()` passes it cleanly to the next `.then()`, avoiding callback nesting.",
+              "visual_preview": "loadUser().then(u => loadPosts(u.id)).then(render).catch(showErr);",
+              "key_takeaway": "Always end Promise chains with `.catch()` (or wrap `await` in `try/catch`)."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jia1-s2",
+              "prompt": "Catch any rejection from the chain in one place.",
+              "template_segments": ["loadUser().then(render).", "(showError);"],
+              "blanks": [{ "id": "fn", "answer": "catch" }],
+              "word_bank": ["catch", "fail", "error", "finally"],
+              "hint": "Shorthand for `.then(null, showError)`.",
+              "explanation": "A trailing `.catch()` handles rejections from any earlier step in the chain."
             },
             {
               "type": "multiple_choice",
-              "id": "ji7-s2",
-              "prompt": "A dashboard loads User Profile, Notifications, and Weather in parallel. If Weather fails, the dashboard should still render Profile and Notifications. Pick the combinator.",
-              "code_snippet": "const results = await Promise.____([profileReq, notifReq, weatherReq]);",
+              "id": "jia1-s3",
+              "prompt": "What does calling `resolve(2)` after `resolve(1)` inside a Promise executor do?",
+              "code_snippet": "new Promise(res => { res(1); res(2); }).then(console.log);",
               "options": [
-                "all",
-                "allSettled",
-                "race",
-                "resolve"
+                "Logs 2 — overwrites the result",
+                "Logs 1 — a Promise settles only once",
+                "Logs 1, then 2",
+                "Throws TypeError"
               ],
               "correct_index": 1,
-              "hint": "Which combinator waits for every request and lets you inspect each `status`?",
-              "explanation": "`Promise.all` discards the two succeeded responses if Weather fails. `Promise.allSettled` returns `{ status, value | reason }` for each."
+              "hint": "Can a settled Promise change state?",
+              "explanation": "Promises are immutable once settled; `res(2)` is silently ignored and `.then` prints `1`."
+            }
+          ]
+        },
+        {
+          "id": "jsi-promise-combinators",
+          "order_index": 1,
+          "title": "Choosing Promise Combinators",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jia2-s1",
+              "title": "Pick by Failure Policy",
+              "body_markdown": "- **`Promise.all`**: all-or-nothing (rejects as soon as 1 fails).\n- **`Promise.allSettled`**: waits for all and returns `{ status, value | reason }`.\n- **`Promise.race`**: settles with whichever finishes first.",
+              "visual_preview": "const [p, f] = await Promise.allSettled([getProfile(), getFeed()]);",
+              "key_takeaway": "Use `allSettled` whenever partial results are better than failing the entire screen."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jia2-s2",
+              "prompt": "A dashboard loads Profile, Alerts, and Weather in parallel. If Weather fails, Profile and Alerts must still render. Pick the combinator.",
+              "code_snippet": "const res = await Promise.____([profile, alerts, weather]);",
+              "options": ["all", "allSettled", "race", "any"],
+              "correct_index": 1,
+              "hint": "Never short-circuits on the first rejection.",
+              "explanation": "`Promise.all` discards the two successes; `Promise.allSettled` reports every individual outcome."
             },
             {
               "type": "interactive_diagram",
-              "id": "ji7-s3",
-              "prompt": "Model `Promise.all([reqA, reqB])` — both promises must fulfill (`A = 1`, `B = 1`) for the combined promise to fulfill (`OUT = 1`).",
+              "id": "jia2-s3",
+              "prompt": "Model `Promise.all([reqA, reqB])` — both must fulfill (`A = 1`, `B = 1`) for the combined result to fulfill (`OUT = 1`).",
               "diagram": {
                 "kind": "logic_circuit",
                 "nodes": [
@@ -352,91 +642,173 @@
                 "allowed_gate_types": ["and", "or", "xor"],
                 "target_outputs": [{ "node_id": "out", "expected": true }]
               },
-              "goal_description": "Switch G1 to AND and fulfill both A and B.",
-              "hint": "`Promise.all` behaves like a logical AND across all pending requests.",
-              "explanation": "With `G1 = AND`, both `A` and `B` must fulfill for `OUT` to turn `1` — just like `Promise.all`."
+              "goal_description": "Set G1 = AND and turn B ON.",
+              "hint": "`Promise.all` acts like a logical AND across promises.",
+              "explanation": "With `AND`, both `A` and `B` must fulfill for `OUT` to light up."
             }
           ]
         },
         {
-          "id": "jsi-async-await",
-          "order_index": 1,
+          "id": "jsi-event-loop",
+          "order_index": 2,
           "title": "Microtasks vs. Macrotasks",
-          "estimated_minutes": 6,
-          "xp_reward": 35,
+          "estimated_minutes": 5,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "multiple_choice",
-              "id": "ji8-s1",
+              "id": "jia3-s1",
               "prompt": "Predict the exact console output order.",
               "code_snippet": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");",
-              "options": [
-                "A, B, C, D",
-                "A, D, B, C",
-                "A, D, C, B",
-                "A, C, D, B"
-              ],
+              "options": ["A, B, C, D", "A, D, B, C", "A, D, C, B", "A, C, D, B"],
               "correct_index": 2,
-              "hint": "After synchronous logs finish, the engine drains Promises *before* checking timers.",
-              "explanation": "Output is `A, D, C, B`: sync runs first (`A, D`), then the **microtask queue** (`C`), and only then the **macrotask queue** (`B`, even at `0ms`)."
+              "hint": "After sync code ends, Promises drain before timers run.",
+              "explanation": "Sync runs first (`A, D`), then the **microtask queue** (`C`), and only then the **macrotask queue** (`B`)."
             },
             {
               "type": "concept_card",
-              "id": "ji8-s2",
-              "title": "`async/await` Rides on the Microtask Queue",
-              "body_markdown": "Every `async fn` always returns a `Promise`. Everything after an `await` is queued as a **microtask**, draining right after the current synchronous turn completes — ahead of `setTimeout` and repaint.\n\n**Perf tip:** avoid awaiting independent calls in sequence; kick both off with `Promise.all([a(), b()])`.",
-              "visual_preview": "sync code -> ALL microtasks (Promise/await) -> next macrotask (timer/click)",
-              "key_takeaway": "`setTimeout(fn, 0)` never beats an already-resolved Promise — microtasks always run first."
+              "id": "jia3-s2",
+              "title": "`async/await` Uses Microtasks",
+              "body_markdown": "Every `async` function returns a `Promise`. Code after `await` resumes as a **microtask** — draining before paint and before `setTimeout(..., 0)`.",
+              "visual_preview": "sync stack -> microtasks (Promise/await) -> paint -> next macrotask",
+              "key_takeaway": "Run independent async calls concurrently with `Promise.all([a(), b()])` instead of sequential `await`s."
             },
             {
               "type": "order_blocks",
-              "id": "ji8-s3",
-              "prompt": "Arrange the event loop execution order from first to last.",
+              "id": "jia3-s3",
+              "prompt": "Order the event loop phases from first to last.",
               "blocks": [
-                { "id": "b_sync1", "text": "1. Synchronous call stack code" },
+                { "id": "b_sync", "text": "1. Synchronous call stack code" },
                 { "id": "b_micro", "text": "2. Promise.then / await microtasks" },
-                { "id": "b_render", "text": "3. Browser paint (if frame due)" },
+                { "id": "b_paint", "text": "3. Browser paint (if frame due)" },
                 { "id": "b_macro", "text": "4. Next setTimeout macrotask" }
               ],
-              "correct_order": ["b_sync1", "b_micro", "b_render", "b_macro"],
-              "hint": "Remember what starves rendering if you queue infinite microtasks!",
-              "explanation": "Draining microtasks before paint and macrotasks explains why recursive `Promise.then` loops freeze the UI."
+              "correct_order": ["b_sync", "b_micro", "b_paint", "b_macro"],
+              "hint": "Recursive microtasks can starve rendering if queued endlessly.",
+              "explanation": "The engine always drains every queued microtask before painting or picking the next macrotask."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsi-dom-events",
+      "order_index": 5,
+      "title": "DOM Events, Delegation & Forms",
+      "description": "Trace event bubbling/capturing, delegate dynamic clicks with `closest()`, and manage page loading lifecycle safely.",
+      "lessons": [
+        {
+          "id": "jsi-bubbling-capture",
+          "order_index": 0,
+          "title": "Capturing, Target & Bubbling",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jid1-s1",
+              "title": "How Events Travel the DOM",
+              "body_markdown": "Events travel in 3 phases: **capturing** (`window` down to element), **target**, and **bubbling** (back up to `window`).\n\nListeners run during bubbling by default; pass `{ capture: true }` to intercept on the way down.",
+              "visual_preview": "document ↓ ... ↓ target ↑ ... ↑ document",
+              "key_takeaway": "`e.target` is where the click originated; `e.currentTarget` is the element holding the listener."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jid1-s2",
+              "prompt": "Inside a listener attached to `<ul>`, a user clicks an `<li>`. What are `e.target` and `e.currentTarget`?",
+              "code_snippet": "ul.addEventListener(\"click\", e => { ... });",
+              "options": [
+                "target = ul, currentTarget = li",
+                "target = li, currentTarget = ul",
+                "Both are always ul",
+                "Both are always document"
+              ],
+              "correct_index": 1,
+              "hint": "`currentTarget` matches the element you called `addEventListener` on.",
+              "explanation": "`e.target` is the deepest clicked element (`<li>`), while `e.currentTarget` is `<ul>`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jid1-s3",
+              "prompt": "Intercept an event during the capturing phase (on the way down).",
+              "template_segments": ["el.addEventListener(\"click\", fn, { ", ": true });"],
+              "blanks": [{ "id": "opt", "answer": "capture" }],
+              "word_bank": ["capture", "bubble", "once", "passive"],
+              "hint": "Name of the downward propagation phase.",
+              "explanation": "`{ capture: true }` fires the listener before the event reaches its target."
             }
           ]
         },
         {
-          "id": "jsi-event-delegation",
-          "order_index": 2,
-          "title": "Event Delegation & Fluency Drill",
-          "estimated_minutes": 6,
-          "xp_reward": 30,
+          "id": "jsi-delegation-closest",
+          "order_index": 1,
+          "title": "Event Delegation With `closest()`",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
           "steps": [
             {
               "type": "concept_card",
-              "id": "ji9-s1",
-              "title": "One Listener, Zero Leaks on Dynamic Lists",
-              "body_markdown": "Events propagate in 3 phases: **capturing** (down), **target**, and **bubbling** (up).\n\nInstead of attaching 500 click listeners to list items, attach **one** listener to the parent container and inspect **`e.target.closest(\".btn\")`** — so clicks on nested icons/spans still match accurately.",
-              "visual_preview": "list.addEventListener(\"click\", (e) => {\n  const btn = e.target.closest(\"button.save\");\n  if (btn) save(btn.dataset.id);\n});",
-              "key_takeaway": "Always use `closest()` rather than `e.target.tagName` in delegated handlers."
+              "id": "jid2-s1",
+              "title": "One Listener for Dynamic Lists",
+              "body_markdown": "Attach **one** listener on a parent container instead of hundreds on individual rows. Use **`e.target.closest(\".del\")`** so clicks on nested icons or `<span>` labels still resolve cleanly to the button.",
+              "visual_preview": "list.addEventListener(\"click\", e => {\n  const btn = e.target.closest(\".del\");\n  if (btn) removeRow(btn.dataset.id);\n});",
+              "key_takeaway": "`closest()` works for dynamically added rows with zero extra listener wiring."
             },
             {
               "type": "multiple_choice",
-              "id": "ji9-s2",
-              "prompt": "Clicking the text \"Delete\" inside `<button class=\"del\"><span>Delete</span></button>` silently fails. Why?",
-              "code_snippet": "list.addEventListener(\"click\", (e) => {\n  if (e.target.classList.contains(\"del\")) remove(e.target);\n});",
+              "id": "jid2-s2",
+              "prompt": "Clicking `<span>Delete</span>` inside `<button class=\"del\">` fails this check. Why?",
+              "code_snippet": "if (e.target.classList.contains(\"del\")) remove();",
               "options": [
-                "Buttons cannot bubble click events",
-                "`e.target` is the inner `<span>`, which does not have class `del`",
-                "`classList.contains` is case-sensitive on buttons",
-                "Click listeners only work with `querySelectorAll`"
+                "Buttons suppress click events",
+                "`e.target` is the inner `<span>`, lacking class `del`",
+                "`classList` doesn't exist on buttons",
+                "Delegation requires `{ capture: true }`"
               ],
               "correct_index": 1,
-              "hint": "Identify the *deepest* DOM element under the user's pointer.",
-              "explanation": "`e.target` points to the `<span>`, not the `<button>`. Fix it with `const btn = e.target.closest(\".del\");`."
+              "hint": "Check which element actually sits under the cursor.",
+              "explanation": "Use `e.target.closest(\".del\")` to walk upward from child nodes to the matching button."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jid2-s3",
+              "prompt": "Walk up ancestors from `e.target` to find the clicked `.item`.",
+              "template_segments": ["const row = e.target.", "(\".item\");"],
+              "blanks": [{ "id": "fn", "answer": "closest" }],
+              "word_bank": ["closest", "parent", "matches", "find"],
+              "hint": "Returns the element itself or the nearest matching ancestor.",
+              "explanation": "`closest()` returns `null` if no ancestor matches, making `if (row)` clean and safe."
+            }
+          ]
+        },
+        {
+          "id": "jsi-forms-lifecycle",
+          "order_index": 2,
+          "title": "Script Loading & Fluency Drill",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jid3-s1",
+              "title": "`defer` vs. `async` Scripts",
+              "body_markdown": "- **`defer`**: downloads in parallel, runs **in order** right before `DOMContentLoaded` (ideal for app code).\n- **`async`**: downloads in parallel, runs **immediately** when ready — order not guaranteed (ideal for independent analytics).",
+              "visual_preview": "<script defer src=\"app.js\"></script>",
+              "key_takeaway": "ES `<script type=\"module\">` scripts are deferred automatically."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jid3-s2",
+              "prompt": "Two scripts `lib.js` and `app.js` depend on each other's order and must not block HTML parsing. Which attribute fits?",
+              "code_snippet": "<script _____ src=\"lib.js\"></script>\n<script _____ src=\"app.js\"></script>",
+              "options": ["async", "defer", "preload", "sync"],
+              "correct_index": 1,
+              "hint": "Preserves execution order and waits for the DOM to parse.",
+              "explanation": "`defer` downloads without blocking and executes scripts strictly in document order after HTML parsing."
             },
             {
               "type": "procedural_drill",
-              "id": "ji9-s3",
+              "id": "jid3-s3",
               "template_id": "tpl-jsi-trace",
               "difficulty": "beginner",
               "question_count": 3
