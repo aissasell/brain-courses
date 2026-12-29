@@ -1,0 +1,1597 @@
+{
+  "schema_version": 1,
+  "manifest": {
+    "id": "beej-c-programming",
+    "title": "Beej's Guide to C Programming",
+    "subtitle": "Start from your first \"Hello, world!\" and build step-by-step mastery over variables, pointers, arrays, strings, structs, manual memory allocation, bit manipulation, the preprocessor, multi-file builds, and C concurrency in tiny interactive lessons (beej.us/guide/bgc).",
+    "category": "Programming",
+    "difficulty": "Beginner to Advanced",
+    "version": 1,
+    "module_count": 8,
+    "lesson_count": 24,
+    "estimated_minutes": 82,
+    "storage_path": "beej-c-programming/v1/bundle.json",
+    "bundle_sha256": "",
+    "accent_hex": "#74C7EC"
+  },
+  "modules": [
+    {
+      "id": "mod-c-hello-basics",
+      "order_index": 0,
+      "title": "First Contact With C",
+      "description": "Compile and run your first C program, declare typed variables, and steer execution with operators and control flow (Ch. 2\u20133).",
+      "lessons": [
+        {
+          "id": "c-hello-world",
+          "order_index": 0,
+          "title": "Hello, World!",
+          "estimated_minutes": 3,
+          "xp_reward": 15,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c1-s1",
+              "title": "From Source File to Native Binary",
+              "body_markdown": "Every C program starts executing at **`main()`**.\n\nUnlike scripting languages, C is **compiled** by `gcc` or `clang` directly into machine code before it runs. `#include <stdio.h>` pulls in the declaration for `printf`, which writes formatted text to the screen.",
+              "visual_preview": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, world!\\n\");\n    return 0;\n}",
+              "key_takeaway": "Compile with `gcc -Wall -Wextra hello.c -o hello` and run `./hello`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c1-s2",
+              "prompt": "Complete the header include so `printf` is declared.",
+              "template_segments": [
+                "#include <",
+                ">"
+              ],
+              "blanks": [
+                {
+                  "id": "hdr",
+                  "answer": "stdio.h"
+                }
+              ],
+              "word_bank": [
+                "stdio.h",
+                "stdlib.h",
+                "string.h",
+                "print.h"
+              ],
+              "hint": "Standard Input/Output header.",
+              "explanation": "`<stdio.h>` declares `printf` and other I/O functions. `<stdlib.h>` holds `malloc`/`exit`, and `<string.h>` holds string helpers."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c1-s3",
+              "prompt": "Why does `main` return `0` at the end of a C program?",
+              "code_snippet": "int main(void) {\n    printf(\"Hi!\\n\");\n    return 0;\n}",
+              "options": [
+                "It tells the OS the program succeeded",
+                "It prints the number 0 to stdout",
+                "It clears all variables in memory",
+                "It restarts `main` from line 1"
+              ],
+              "correct_index": 0,
+              "hint": "Think about the exit status convention on Unix shells.",
+              "explanation": "Returning `0` (or `EXIT_SUCCESS`) signals normal completion to the OS. Non-zero values conventionally report an error."
+            }
+          ]
+        },
+        {
+          "id": "c-variables-types",
+          "order_index": 1,
+          "title": "Variables, Types & sizeof",
+          "estimated_minutes": 3,
+          "xp_reward": 15,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c2-s1",
+              "title": "Explicit Types & Format Specifiers",
+              "body_markdown": "C requires you to declare each variable's type up front: **`int`** for whole numbers, **`float`**/**`double`** for decimals, **`char`** for single bytes/characters, and **`bool`** (with `<stdbool.h>` before C23).\n\n`printf` needs matching format specifiers, and **`sizeof`** reports a type's size in bytes at compile time using **`%zu`**.",
+              "visual_preview": "int count = 42;\nfloat pi = 3.14f;\nprintf(\"%d %.2f %zu\\n\", count, pi, sizeof(int));",
+              "key_takeaway": "A mismatched `printf` specifier (like `%d` for a `double`) causes undefined behavior."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c2-s2",
+              "prompt": "Choose the format specifier required to print `sizeof(int)` cleanly.",
+              "template_segments": [
+                "printf(\"bytes: ",
+                "\\n\", sizeof(int));"
+              ],
+              "blanks": [
+                {
+                  "id": "spec",
+                  "answer": "%zu"
+                }
+              ],
+              "word_bank": [
+                "%zu",
+                "%d",
+                "%f",
+                "%c"
+              ],
+              "hint": "`sizeof` produces a `size_t` value.",
+              "explanation": "`%zu` matches `size_t` portably across 32-bit and 64-bit platforms. Using `%d` mismatches the type and triggers compiler warnings."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c2-s3",
+              "prompt": "What does this snippet print (assuming `sizeof(int) == 4`)?",
+              "code_snippet": "int x = 10;\nprintf(\"%zu\\n\", sizeof(x = 99));\nprintf(\"%d\\n\", x);",
+              "options": [
+                "4 then 99",
+                "4 then 10",
+                "99 then 99",
+                "Compile error: assignment inside sizeof"
+              ],
+              "correct_index": 1,
+              "hint": "`sizeof` inspects the type at compile time.",
+              "explanation": "Because `sizeof` evaluates only the operand's type (not a runtime value), `x = 99` never executes\u2014so `x` stays `10`."
+            }
+          ]
+        },
+        {
+          "id": "c-operators-flow",
+          "order_index": 2,
+          "title": "Operators & Control Flow",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c3-s1",
+              "title": "Short-Circuit Logic & switch Fall-Through",
+              "body_markdown": "Watch three classic C traps:\n\n- **`=`** assigns; **`==`** compares.\n- **`++i`** increments *before* yielding the value; **`i++`** yields *then* increments.\n- **`&&`** and **`||`** short-circuit left-to-right.\n- **`switch`** cases fall straight into the next case unless you write **`break;`**.",
+              "visual_preview": "switch (code) {\n    case 1: handle_one(); break;\n    case 2: handle_two(); break;\n    default: handle_other();\n}",
+              "key_takeaway": "In `a && b`, if `a` is false (`0`), C never evaluates `b`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c3-s2",
+              "prompt": "What does this code print?",
+              "code_snippet": "int x = 1;\nswitch (x) {\n    case 1: printf(\"A\");\n    case 2: printf(\"B\"); break;\n    default: printf(\"C\");\n}",
+              "options": [
+                "A",
+                "AB",
+                "ABC",
+                "B"
+              ],
+              "correct_index": 1,
+              "hint": "Look closely at the end of `case 1`.",
+              "explanation": "Without `break;`, execution falls through from `case 1` into `case 2`, printing `AB`, then stops at `case 2`'s `break;`."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "c3-s3",
+              "prompt": "Toggle the loop condition inputs so C's read guard `has_data && !is_eof` allows reading.",
+              "diagram": {
+                "kind": "logic_circuit",
+                "nodes": [
+                  {
+                    "id": "in_data",
+                    "gate_type": "input",
+                    "label": "has_data",
+                    "x": 0.12,
+                    "y": 0.28,
+                    "initial_value": false
+                  },
+                  {
+                    "id": "in_eof",
+                    "gate_type": "input",
+                    "label": "is_eof",
+                    "x": 0.12,
+                    "y": 0.72,
+                    "initial_value": true
+                  },
+                  {
+                    "id": "g_not",
+                    "gate_type": "not",
+                    "label": "!",
+                    "x": 0.42,
+                    "y": 0.72
+                  },
+                  {
+                    "id": "g_and",
+                    "gate_type": "and",
+                    "label": "&&",
+                    "x": 0.68,
+                    "y": 0.5
+                  },
+                  {
+                    "id": "out_read",
+                    "gate_type": "output",
+                    "label": "read",
+                    "x": 0.9,
+                    "y": 0.5
+                  }
+                ],
+                "wires": [
+                  {
+                    "from": "in_eof",
+                    "to": "g_not"
+                  },
+                  {
+                    "from": "in_data",
+                    "to": "g_and"
+                  },
+                  {
+                    "from": "g_not",
+                    "to": "g_and"
+                  },
+                  {
+                    "from": "g_and",
+                    "to": "out_read"
+                  }
+                ],
+                "mutable_input_ids": [
+                  "in_data",
+                  "in_eof"
+                ],
+                "mutable_gate_ids": [],
+                "allowed_gate_types": [],
+                "target_outputs": [
+                  {
+                    "node_id": "out_read",
+                    "expected": true
+                  }
+                ]
+              },
+              "goal_description": "Make `read` evaluate to true (1).",
+              "hint": "To pass `!is_eof`, what must `is_eof` be?",
+              "explanation": "`has_data && !is_eof` is true only when `has_data` is `1` and `is_eof` is `0`. If `has_data` were `0`, `&&` would short-circuit immediately."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "c3-s4",
+              "template_id": "tpl-c-boolean",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-functions-pointers",
+      "order_index": 1,
+      "title": "Functions & Pointers",
+      "description": "Write strict function prototypes, pass arguments by value or by address, and dereference pointers safely without crashing on NULL (Ch. 4\u20135).",
+      "lessons": [
+        {
+          "id": "c-functions-prototypes",
+          "order_index": 0,
+          "title": "Functions & Pass-by-Value",
+          "estimated_minutes": 3,
+          "xp_reward": 15,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c4-s1",
+              "title": "C Always Copies Arguments",
+              "body_markdown": "When you call `add_one(x)`, C passes a **copy** of `x`'s value. Changing the parameter inside the function never touches the caller's variable.\n\nIf you define a function *below* `main()`, put a **prototype** above `main()`. Always write **`(void)`** for zero parameters so the compiler checks calls strictly.",
+              "visual_preview": "int add_one(int n);   // prototype\n\nint main(void) {\n    int x = 5;\n    add_one(x);       // x is still 5\n}",
+              "key_takeaway": "In pre-C23 C, `int f()` meant unspecified parameters; `int f(void)` explicitly means zero."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c4-s2",
+              "prompt": "What does `printf` output?",
+              "code_snippet": "void double_it(int n) { n *= 2; }\nint main(void) {\n    int a = 7;\n    double_it(a);\n    printf(\"%d\\n\", a);\n}",
+              "options": [
+                "14",
+                "7",
+                "0",
+                "Compile error"
+              ],
+              "correct_index": 1,
+              "hint": "Does `double_it` receive `a` itself or a copy?",
+              "explanation": "Pass-by-value copies `7` into local parameter `n`. Multiplying `n` changes only the copy, so `a` remains `7`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c4-s3",
+              "prompt": "Declare a prototype taking zero arguments and returning `int`.",
+              "template_segments": [
+                "int get_port(",
+                ");"
+              ],
+              "blanks": [
+                {
+                  "id": "params",
+                  "answer": "void"
+                }
+              ],
+              "word_bank": [
+                "void",
+                "none",
+                "null",
+                "empty"
+              ],
+              "hint": "Explicitly tell C there are no parameters.",
+              "explanation": "`int get_port(void);` declares a function taking zero arguments. Writing `none` or `null` is a syntax error."
+            }
+          ]
+        },
+        {
+          "id": "c-pointers-intro",
+          "order_index": 1,
+          "title": "Pointers: Addresses & Dereferencing",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c5-s1",
+              "title": "Memory Is a Giant Numbered Array",
+              "body_markdown": "Every variable lives at a numeric memory **address**. A **pointer** is just a variable that stores an address.\n\n- **`&x`** (*address-of*) gives where `x` lives.\n- **`int *p`** declares a pointer to an `int`.\n- **`*p`** (*dereference*) follows the address to read or write the `int` stored there.",
+              "visual_preview": "int x = 10;\nint *p = &x;   // p holds address of x\n*p = 20;       // x is now 20",
+              "key_takeaway": "The `*` in a declaration marks a pointer type; in an expression, `*` follows the pointer."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c5-s2",
+              "prompt": "Store the memory address of `age` inside pointer `ptr`.",
+              "template_segments": [
+                "int *ptr = ",
+                "age;"
+              ],
+              "blanks": [
+                {
+                  "id": "addr",
+                  "answer": "&"
+                }
+              ],
+              "word_bank": [
+                "&",
+                "*",
+                "->",
+                "sizeof"
+              ],
+              "hint": "Which unary operator means 'address of'?",
+              "explanation": "`&age` produces an `int *` pointing to `age`. Using `*age` tries to dereference an integer, which fails to compile."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c5-s3",
+              "prompt": "What value does `printf` print?",
+              "code_snippet": "int x = 4;\nint *p = &x;\n*p = *p + 6;\nprintf(\"%d\\n\", x);",
+              "options": [
+                "4",
+                "6",
+                "10",
+                "The memory address of x"
+              ],
+              "correct_index": 2,
+              "hint": "Follow the address stored in `p` back to `x`.",
+              "explanation": "`*p` is an alias for `x`. Reading `*p` yields `4`, adding `6` gives `10`, and writing to `*p` updates `x` to `10`."
+            }
+          ]
+        },
+        {
+          "id": "c-null-and-passing-pointers",
+          "order_index": 2,
+          "title": "NULL & Passing Pointers",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c6-s1",
+              "title": "Mutating Through Pointers Safely",
+              "body_markdown": "To let a function modify the caller's variable, pass its address (`&x`) into a pointer parameter (`int *p`).\n\nA pointer set to **`NULL`** intentionally points nowhere. Dereferencing `NULL` crashes (undefined behavior), so guard first. Also note: **`sizeof(p)`** is the pointer's size (usually 8 bytes), while **`sizeof(*p)`** is the target's size.",
+              "visual_preview": "void inc(int *p) {\n    if (p == NULL) return;\n    *p += 1;\n}",
+              "key_takeaway": "Always check pointer parameters against `NULL` before dereferencing when absence is valid."
+            },
+            {
+              "type": "order_blocks",
+              "id": "c6-s2",
+              "prompt": "Order the steps to safely increment a caller's integer via a pointer function.",
+              "blocks": [
+                {
+                  "id": "sig",
+                  "text": "void inc(int *p) {"
+                },
+                {
+                  "id": "guard",
+                  "text": "    if (p == NULL) return;"
+                },
+                {
+                  "id": "mut",
+                  "text": "    *p += 1;"
+                },
+                {
+                  "id": "end",
+                  "text": "}"
+                }
+              ],
+              "correct_order": [
+                "sig",
+                "guard",
+                "mut",
+                "end"
+              ],
+              "hint": "Check for `NULL` before following the pointer.",
+              "explanation": "Guarding `p == NULL` before `*p += 1` prevents a null-pointer dereference crash."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c6-s3",
+              "prompt": "On a 64-bit machine (`sizeof(char) == 1`, pointer size 8), what does `sizeof(p)` return?",
+              "code_snippet": "char c = 'A';\nchar *p = &c;\nprintf(\"%zu\\n\", sizeof(p));",
+              "options": [
+                "1",
+                "4",
+                "8",
+                "Depends on the ASCII value of 'A'"
+              ],
+              "correct_index": 2,
+              "hint": "Ask whether `sizeof` is measuring the pointer or what it points to.",
+              "explanation": "`sizeof(p)` measures the pointer variable itself (8 bytes on 64-bit). To measure the `char`, use `sizeof(*p)` which is `1`."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "c6-s4",
+              "template_id": "tpl-c-trace",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-arrays-strings",
+      "order_index": 2,
+      "title": "Arrays & C Strings",
+      "description": "Handle array-to-pointer decay, prevent out-of-bounds UB, and work safely with NUL-terminated C strings (Ch. 6\u20137).",
+      "lessons": [
+        {
+          "id": "c-arrays-decay",
+          "order_index": 0,
+          "title": "Arrays & Pointer Decay",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c7-s1",
+              "title": "The Array Decay Trap",
+              "body_markdown": "C arrays store elements back-to-back in memory. In the same scope, **`sizeof(a) / sizeof(a[0])`** counts elements.\n\nWhen you pass an array to a function, it **decays** into a pointer to its first element\u2014losing its length! That's why C functions always take `(int *a, int len)`. Reading past `a[len - 1]` is **undefined behavior**.",
+              "visual_preview": "void print_all(int *a, int len) {\n    for (int i = 0; i < len; i++)\n        printf(\"%d\\n\", a[i]);\n}",
+              "key_takeaway": "Arrays decay to pointers when passed to functions\u2014always pass the length explicitly."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c7-s2",
+              "prompt": "Why is this `count` wrong on a 64-bit machine (`sizeof(int) == 4`, pointer == 8)?",
+              "code_snippet": "int count(int arr[]) {\n    return sizeof(arr) / sizeof(arr[0]);\n}",
+              "options": [
+                "It returns 0 because `arr` is empty",
+                "It returns 2 because `arr` decayed to `int *`",
+                "It fails to compile without a length in `[]`",
+                "It returns the true element count only for `int`"
+              ],
+              "correct_index": 1,
+              "hint": "In a parameter list, `int arr[]` is identical to `int *arr`.",
+              "explanation": "`sizeof(arr)` yields `8` (pointer size) and `sizeof(arr[0])` yields `4`, so it always returns `2` regardless of the caller's array size."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c7-s3",
+              "prompt": "Write the safe element count expression in the array's own scope.",
+              "template_segments": [
+                "size_t n = sizeof(nums) / sizeof(",
+                ");"
+              ],
+              "blanks": [
+                {
+                  "id": "elem",
+                  "answer": "nums[0]"
+                }
+              ],
+              "word_bank": [
+                "nums[0]",
+                "nums",
+                "size_t",
+                "*nums + 1"
+              ],
+              "hint": "Divide total byte size by one element's byte size.",
+              "explanation": "`sizeof(nums) / sizeof(nums[0])` stays correct even if you later change `nums`'s element type."
+            }
+          ]
+        },
+        {
+          "id": "c-strings-nul",
+          "order_index": 1,
+          "title": "NUL-Terminated Strings",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c8-s1",
+              "title": "Just Char Arrays Ending in '\\0'",
+              "body_markdown": "C has no built-in string type. A string is a sequence of `char` bytes ending with a **NUL terminator (`'\\0'`)**.\n\n- **`char *s = \"hi\";`** points to a read-only string literal\u2014modifying it is UB.\n- **`char s[] = \"hi\";`** copies `'h'`, `'i'`, `'\\0'` into a mutable local array (3 bytes). `strlen(s)` returns `2`.",
+              "visual_preview": "char s[] = \"hi\";   // {'h', 'i', '\\0'} -> 3 bytes\nprintf(\"%zu\\n\", strlen(s));  // prints 2",
+              "key_takeaway": "Always allocate `strlen(src) + 1` bytes so there is room for `'\\0'`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c8-s2",
+              "prompt": "What happens when this code runs?",
+              "code_snippet": "char *greeting = \"Hello\";\ngreeting[0] = 'J';",
+              "options": [
+                "Prints `Jello` safely on all platforms",
+                "Undefined behavior (often a crash)",
+                "Only changes a temporary copy",
+                "Appends `'J'` before `'\\0'`"
+              ],
+              "correct_index": 1,
+              "hint": "Compare `char *s = \"...\"` with `char s[] = \"...\"`.",
+              "explanation": "String literals live in read-only memory. Attempting to write `greeting[0]` is UB; use `char greeting[] = \"Hello\";` to mutate it."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c8-s3",
+              "prompt": "Allocate exact room for copying a string `src` including its terminator.",
+              "template_segments": [
+                "char buf[strlen(src) + ",
+                "];"
+              ],
+              "blanks": [
+                {
+                  "id": "nul",
+                  "answer": "1"
+                }
+              ],
+              "word_bank": [
+                "1",
+                "0",
+                "2",
+                "4"
+              ],
+              "hint": "`strlen` does not count the trailing `'\\0'` byte.",
+              "explanation": "Adding `1` reserves space for the required NUL terminator `'\\0'`; forgetting it causes a 1-byte buffer overflow."
+            }
+          ]
+        },
+        {
+          "id": "c-string-ops",
+          "order_index": 2,
+          "title": "Comparing & Copying Strings",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c9-s1",
+              "title": "Never Compare Strings With ==",
+              "body_markdown": "Because strings decay to `char *` pointers, **`s1 == s2`** compares their *memory addresses*, not their characters!\n\nInclude `<string.h>` and use **`strcmp(s1, s2) == 0`** to test equality. For bounded copying and formatting without overflows, prefer **`snprintf`** over raw `strcpy`.",
+              "visual_preview": "if (strcmp(cmd, \"quit\") == 0) {\n    return 0;\n}\nsnprintf(buf, sizeof(buf), \"%s!\", name);",
+              "key_takeaway": "`strcmp` returns `0` when strings match\u2014which is falsy if you forget `== 0`!"
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c9-s2",
+              "prompt": "What is the bug in `if (strcmp(user, \"admin\")) { grant(); }`?",
+              "code_snippet": "if (strcmp(user, \"admin\")) {\n    grant_access();\n}",
+              "options": [
+                "`strcmp` returns 0 on match, so it grants everyone EXCEPT admin",
+                "`strcmp` only compares the first letter",
+                "`strcmp` mutates `user` in place",
+                "There is no bug; non-zero means equal"
+              ],
+              "correct_index": 0,
+              "hint": "In C, `0` is false and `strcmp` returns `0` when strings are identical.",
+              "explanation": "`strcmp` returns `0` on equality, negative/positive otherwise. Without `== 0`, the condition is inverted!"
+            },
+            {
+              "type": "order_blocks",
+              "id": "c9-s3",
+              "prompt": "Order the lines to safely format a name into a fixed-size stack buffer and check equality.",
+              "blocks": [
+                {
+                  "id": "decl",
+                  "text": "char buf[32];"
+                },
+                {
+                  "id": "fmt",
+                  "text": "snprintf(buf, sizeof(buf), \"%s\", name);"
+                },
+                {
+                  "id": "cmp",
+                  "text": "if (strcmp(buf, \"Beej\") == 0)"
+                },
+                {
+                  "id": "act",
+                  "text": "    puts(\"Ahoy!\");"
+                }
+              ],
+              "correct_order": [
+                "decl",
+                "fmt",
+                "cmp",
+                "act"
+              ],
+              "hint": "Declare the buffer, write into it safely, then compare.",
+              "explanation": "`snprintf` guarantees NUL-termination within `sizeof(buf)` bytes before `strcmp` inspects `buf`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-structs-files",
+      "order_index": 3,
+      "title": "Structs, typedef & File I/O",
+      "description": "Bundle related data in structs, mutate them via pointer arrows, and manage file streams safely (Ch. 8\u201310).",
+      "lessons": [
+        {
+          "id": "c-structs-basics",
+          "order_index": 0,
+          "title": "Defining & Passing Structs",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c10-s1",
+              "title": "Grouping Data Together",
+              "body_markdown": "A **`struct`** packs related fields under one type name. Use **designated initializers** (`.field = val`) so order changes don't break your code; omitted fields are zero-initialized.\n\nJust like scalars, passing a struct by value copies the whole struct\u2014pass a **`struct car *`** pointer to avoid copying or to modify it.",
+              "visual_preview": "struct car {\n    char *name;\n    int speed;\n};\nstruct car saturn = {.name = \"SL/2\", .speed = 110};",
+              "key_takeaway": "Zero-initialize any struct cleanly with `struct car c = {0};`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c10-s2",
+              "prompt": "In `struct car c = {.name = \"Civic\"};`, what is `c.speed`?",
+              "code_snippet": "struct car { char *name; int speed; };\nstruct car c = {.name = \"Civic\"};\nprintf(\"%d\\n\", c.speed);",
+              "options": [
+                "Garbage uninitialized memory",
+                "0 (zero-initialized automatically)",
+                "Compile error: missing field",
+                "-1"
+              ],
+              "correct_index": 1,
+              "hint": "Think about partial initialization rules in C99+.",
+              "explanation": "When an initializer list is provided, C automatically zero-initializes every omitted field, so `c.speed` is `0`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c10-s3",
+              "prompt": "Use a designated initializer to set the `y` field to `9`.",
+              "template_segments": [
+                "struct pt p = {.x = 3, ",
+                " = 9};"
+              ],
+              "blanks": [
+                {
+                  "id": "field",
+                  "answer": ".y"
+                }
+              ],
+              "word_bank": [
+                ".y",
+                "y",
+                "->y",
+                "&y"
+              ],
+              "hint": "Prefix the field name with a dot.",
+              "explanation": "Designated initializers use `.field = value` syntax, making struct literals readable and resilient to reordering."
+            }
+          ]
+        },
+        {
+          "id": "c-arrow-typedef",
+          "order_index": 1,
+          "title": "The Arrow -> & typedef",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c11-s1",
+              "title": "Shorthand for Struct Pointers & Clean Names",
+              "body_markdown": "When `p` is a pointer to a struct, **`(*p).speed`** dereferences first and accesses `speed`. Because `.` binds tighter than `*`, the parentheses are mandatory.\n\nC gives you the arrow operator **`p->speed`** as identical shorthand. Pair it with **`typedef`** to drop the repeated `struct` keyword.",
+              "visual_preview": "typedef struct {\n    int x, y;\n} Point;\n\nvoid move_right(Point *p) { p->x += 1; }",
+              "key_takeaway": "`p->field` is strictly identical to `(*p).field`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c11-s2",
+              "prompt": "Why does `*p.x = 5;` fail to compile when `p` is `Point *`?",
+              "code_snippet": "void reset(Point *p) {\n    *p.x = 5;\n}",
+              "options": [
+                "`.` has higher precedence than `*`, parsing as `*(p.x)`",
+                "`*` cannot be used inside a function",
+                "`Point` fields are immutable by default",
+                "Pointers cannot hold structs"
+              ],
+              "correct_index": 0,
+              "hint": "Which operator binds tighter: dot `.` or dereference `*`?",
+              "explanation": "Because `.` binds tighter, `*p.x` tries to read field `x` on a pointer! Write `(*p).x` or `p->x`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c11-s3",
+              "prompt": "Access the `speed` field through struct pointer `car_ptr`.",
+              "template_segments": [
+                "car_ptr",
+                "speed = 120;"
+              ],
+              "blanks": [
+                {
+                  "id": "op",
+                  "answer": "->"
+                }
+              ],
+              "word_bank": [
+                "->",
+                ".",
+                "*",
+                "::"
+              ],
+              "hint": "Combine dereference and member access into one operator.",
+              "explanation": "`car_ptr->speed` dereferences `car_ptr` and accesses `speed`, equivalent to `(*car_ptr).speed`."
+            }
+          ]
+        },
+        {
+          "id": "c-file-io",
+          "order_index": 2,
+          "title": "File Streams (FILE *)",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c12-s1",
+              "title": "Check fopen, Store fgetc in int, Close Every Stream",
+              "body_markdown": "Open a file with **`fopen(path, mode)`** and immediately check for **`NULL`**. Read lines with **`fgets`**, raw bytes with **`fread`**, or single chars with **`int c = fgetc(fp)`**.\n\nAlways store `fgetc`'s return in an **`int`**\u2014not `char`\u2014because **`EOF`** is negative and won't fit distinctly in a byte.",
+              "visual_preview": "FILE *fp = fopen(\"data.txt\", \"r\");\nif (fp == NULL) return 1;\nint c;\nwhile ((c = fgetc(fp)) != EOF) putchar(c);\nfclose(fp);",
+              "key_takeaway": "Every successful `fopen()` must be paired with `fclose()` to flush buffers and free OS handles."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c12-s2",
+              "prompt": "Why should `c` be `int` instead of `char` in `while ((c = fgetc(fp)) != EOF)`?",
+              "code_snippet": "char c;\nwhile ((c = fgetc(fp)) != EOF) { ... }",
+              "options": [
+                "`char` cannot be printed with `putchar`",
+                "`EOF` is outside the 0\u2013255 byte range and can collide with a real byte or never match",
+                "`fgetc` returns a 64-bit pointer on Linux",
+                "`while` loops require `int` counters"
+              ],
+              "correct_index": 1,
+              "hint": "Think about all 256 possible byte values plus one sentinel for end-of-file.",
+              "explanation": "`fgetc` returns 0\u2013255 for valid bytes or negative `EOF`. Cramming that into `char` either confuses byte `0xFF` with `EOF` or fails to match `EOF` when `char` is unsigned."
+            },
+            {
+              "type": "order_blocks",
+              "id": "c12-s3",
+              "prompt": "Put the file-reading lifecycle in the safe order.",
+              "blocks": [
+                {
+                  "id": "open",
+                  "text": "FILE *fp = fopen(\"log.txt\", \"r\");"
+                },
+                {
+                  "id": "chk",
+                  "text": "if (fp == NULL) return 1;"
+                },
+                {
+                  "id": "read",
+                  "text": "fgets(buf, sizeof(buf), fp);"
+                },
+                {
+                  "id": "close",
+                  "text": "fclose(fp);"
+                }
+              ],
+              "correct_order": [
+                "open",
+                "chk",
+                "read",
+                "close"
+              ],
+              "hint": "Verify the stream opened before reading, then release it.",
+              "explanation": "Always check `fopen`'s return value for `NULL` before passing `fp` to `fgets`, and finish with `fclose(fp)`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-memory-arithmetic",
+      "order_index": 4,
+      "title": "Pointer Arithmetic & Manual Memory",
+      "description": "Step across memory using scaled pointer math and control heap lifetimes with malloc, calloc, realloc, and free (Ch. 11\u201312).",
+      "lessons": [
+        {
+          "id": "c-pointer-arithmetic",
+          "order_index": 0,
+          "title": "Pointer Arithmetic & void *",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c13-s1",
+              "title": "Adding 1 Scales by Element Size",
+              "body_markdown": "When `p` is an `int *`, **`p + 1`** does *not* add 1 byte\u2014it adds **`sizeof(int)`** bytes to reach the next integer! In fact, **`a[i]`** is literally defined as **`*(a + i)`**.\n\nSubtracting two pointers into the same array gives the **element count** between them (`ptrdiff_t`). A **`void *`** holds any address without a size, so you can't dereference or do math on it directly.",
+              "visual_preview": "int a[] = {10, 20, 30};\nint *p = a;\n*(p + 2)   // == a[2] == 30",
+              "key_takeaway": "Pointer math is always scaled by `sizeof(*p)`\u2014never raw bytes unless `p` is `char *`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c13-s2",
+              "prompt": "If `int *p` holds address `0x1000` and `sizeof(int) == 4`, what address is `p + 3`?",
+              "code_snippet": "int *p = (int *)0x1000;\nint *q = p + 3;",
+              "options": [
+                "0x1003",
+                "0x100C (12 bytes ahead)",
+                "0x1018",
+                "Compile error"
+              ],
+              "correct_index": 1,
+              "hint": "Multiply `3` by `sizeof(int)`.",
+              "explanation": "Pointer addition scales by `sizeof(*p)`: `3 \u00d7 4 = 12 = 0xC`, giving `0x100C`\u2014not `0x1003`."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "c13-s3",
+              "prompt": "Trace binary search over this sorted C array to find target `42` (recording the `mid` pointer offsets).",
+              "diagram": {
+                "kind": "algorithm_stepper",
+                "algorithm": "binary_search",
+                "initial_array": [
+                  4,
+                  12,
+                  19,
+                  27,
+                  35,
+                  42,
+                  58
+                ],
+                "target": 42,
+                "checkpoints": [
+                  {
+                    "step_index": 0,
+                    "prompt": "Step 1 mid index (0-based)",
+                    "kind": "mid_index",
+                    "expected_value": "3"
+                  },
+                  {
+                    "step_index": 1,
+                    "prompt": "Step 2 mid index where 42 is found",
+                    "kind": "mid_index",
+                    "expected_value": "5"
+                  }
+                ]
+              },
+              "goal_description": "Enter the `mid` index checked on Step 1 and Step 2.",
+              "hint": "`mid = (low + high) / 2` using integer division.",
+              "explanation": "Step 1 checks `(0 + 6) / 2 = 3` (`27 < 42`), moving `low` to `4`. Step 2 checks `(4 + 6) / 2 = 5`, finding `42` at offset `5`."
+            }
+          ]
+        },
+        {
+          "id": "c-malloc-free",
+          "order_index": 1,
+          "title": "malloc, calloc & free",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c14-s1",
+              "title": "Owning Heap Memory Manually",
+              "body_markdown": "Stack variables vanish when a function returns. For dynamic sizes or longer lifetimes, allocate on the **heap** via `<stdlib.h>`:\n\n- **`malloc(sizeof(*p) * n)`** \u2014 uninitialized bytes.\n- **`calloc(n, sizeof(*p))`** \u2014 zero-initialized bytes.\n- **`free(p)`** \u2014 return memory once.\n\nNever leak, **double-free**, or dereference after `free` (*use-after-free*).",
+              "visual_preview": "int *arr = malloc(sizeof(*arr) * 10);\nif (arr == NULL) return 1;\n/* use arr */\nfree(arr);",
+              "key_takeaway": "Write `sizeof(*p)` inside `malloc` so resizing the variable's type never causes a silent mismatch."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c14-s2",
+              "prompt": "Pick the allocator that guarantees every byte starts as `0`.",
+              "template_segments": [
+                "int *counts = ",
+                "(100, sizeof(*counts));"
+              ],
+              "blanks": [
+                {
+                  "id": "alloc",
+                  "answer": "calloc"
+                }
+              ],
+              "word_bank": [
+                "calloc",
+                "malloc",
+                "free",
+                "alloc"
+              ],
+              "hint": "`c` stands for cleared (zeroed).",
+              "explanation": "`calloc(n, size)` allocates and zero-initializes the block; `malloc` leaves indeterminate bytes."
+            },
+            {
+              "type": "order_blocks",
+              "id": "c14-s3",
+              "prompt": "Order the safe heap lifecycle for a dynamic integer buffer.",
+              "blocks": [
+                {
+                  "id": "alloc",
+                  "text": "int *p = malloc(sizeof(*p) * n);"
+                },
+                {
+                  "id": "chk",
+                  "text": "if (p == NULL) return 1;"
+                },
+                {
+                  "id": "use",
+                  "text": "p[0] = 42;"
+                },
+                {
+                  "id": "free",
+                  "text": "free(p);"
+                }
+              ],
+              "correct_order": [
+                "alloc",
+                "chk",
+                "use",
+                "free"
+              ],
+              "hint": "Allocate, confirm non-NULL, use, then release.",
+              "explanation": "Using `p` before checking `NULL` can crash on out-of-memory, and omitting `free(p)` leaks the allocation."
+            }
+          ]
+        },
+        {
+          "id": "c-realloc-safety",
+          "order_index": 2,
+          "title": "Growing Buffers with realloc",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c15-s1",
+              "title": "Always Capture realloc in a Temporary Pointer",
+              "body_markdown": "**`realloc(p, new_bytes)`** resizes a heap block\u2014possibly moving it to a new address and copying old data.\n\nIf `realloc` fails, it returns **`NULL`** while leaving the **original block still allocated**! Assigning `p = realloc(p, ...)` directly overwrites your only pointer and leaks the old memory.",
+              "visual_preview": "int *tmp = realloc(p, sizeof(*p) * new_cap);\nif (tmp == NULL) {\n    free(p);\n    return 1;\n}\np = tmp;",
+              "key_takeaway": "Never write `p = realloc(p, ...)` directly\u2014use a temporary pointer first."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c15-s2",
+              "prompt": "What happens if `realloc` fails in `p = realloc(p, huge_size);`?",
+              "code_snippet": "p = realloc(p, huge_size);",
+              "options": [
+                "The old block is freed automatically",
+                "`p` becomes `NULL` and the old block is leaked forever",
+                "C throws an out-of-memory exception",
+                "`p` keeps its previous non-NULL address"
+              ],
+              "correct_index": 1,
+              "hint": "What does `realloc` do with the original block on failure?",
+              "explanation": "`realloc` leaves the old block alive on failure and returns `NULL`, overwriting `p` and permanently leaking the old pointer."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "c15-s3",
+              "template_id": "tpl-c-bigo",
+              "difficulty": "intermediate",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-types-bits",
+      "order_index": 5,
+      "title": "Types, Conversions, Qualifiers & Bits",
+      "description": "Predict variable lifetimes and qualifiers, avoid signed/unsigned conversion traps, and manipulate bits directly (Ch. 13\u201316, 24).",
+      "lessons": [
+        {
+          "id": "c-scope-qualifiers",
+          "order_index": 0,
+          "title": "Scope, static & const",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c16-s1",
+              "title": "Read Pointer Qualifiers Right-to-Left",
+              "body_markdown": "**`static`** wears two hats: inside a function, the variable keeps its value across calls; at file scope, it hides the symbol from other `.c` files.\n\nRead **`const`** right-to-left:\n- **`const int *p`**: pointer to a constant `int` (you can't change `*p`).\n- **`int *const p`**: constant pointer to a mutable `int` (you can't reassign `p`).",
+              "visual_preview": "static int hits = 0;   // persists across calls\nconst int *ro = &x;    // *ro is read-only",
+              "key_takeaway": "Read declarations backwards: `const int *p` is 'pointer to int that is const'."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c16-s2",
+              "prompt": "What does calling `counter()` three times print?",
+              "code_snippet": "void counter(void) {\n    static int n = 0;\n    printf(\"%d \", ++n);\n}",
+              "options": [
+                "1 1 1",
+                "0 1 2",
+                "1 2 3",
+                "Compile error: n re-initialized"
+              ],
+              "correct_index": 2,
+              "hint": "A `static` local initializes only once before the first use.",
+              "explanation": "Local `static` variables live for the entire program run, so `n` persists across calls and prints `1 2 3`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c16-s3",
+              "prompt": "Prevent `print_buf` from modifying the pointed-to bytes via `s`.",
+              "template_segments": [
+                "void print_buf(",
+                " char *s);"
+              ],
+              "blanks": [
+                {
+                  "id": "qual",
+                  "answer": "const"
+                }
+              ],
+              "word_bank": [
+                "const",
+                "static",
+                "volatile",
+                "extern"
+              ],
+              "hint": "Put the qualifier before `char` so `*s` is read-only.",
+              "explanation": "`const char *s` promises the function won't mutate the characters `s` points to, letting callers pass string literals safely."
+            }
+          ]
+        },
+        {
+          "id": "c-types-conversions",
+          "order_index": 1,
+          "title": "Fixed-Width Types & Conversions",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c17-s1",
+              "title": "Exact Widths & The Signed/Unsigned Trap",
+              "body_markdown": "Use `<stdint.h>` (**`uint8_t`**, **`int32_t`**, **`uint64_t`**) when exact bit width matters. Two's complement represents negative integers by flipping bits and adding `1`.\n\nWatch out for **usual arithmetic conversions**: mixing `int` and `unsigned int` promotes the signed operand to *unsigned*\u2014making `-1 < 1u` evaluate to **false**! For parsing strings to numbers, prefer `strtol` over `atoi` (which hides errors).",
+              "visual_preview": "int a = -1;\nunsigned int b = 1;\nif (a < b) { /* NEVER runs! */ }",
+              "key_takeaway": "Never mix signed and unsigned integers in comparisons without checking ranges first."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c17-s2",
+              "prompt": "What does `printf(\"%d\\n\", -1 < 1u);` print?",
+              "code_snippet": "printf(\"%d\\n\", -1 < 1u);",
+              "options": [
+                "1 (true)",
+                "0 (false, `-1` converts to huge unsigned)",
+                "Compile error",
+                "Undefined behavior"
+              ],
+              "correct_index": 1,
+              "hint": "How does C reconcile `int` and `unsigned int`?",
+              "explanation": "C converts `-1` to `unsigned int` (`UINT_MAX`, e.g., `4294967295`), and `4294967295 < 1u` is false (`0`)."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "c17-s3",
+              "prompt": "Build `-5` as an 8-bit signed two's complement integer (`int8_t`).",
+              "diagram": {
+                "kind": "binary_bit_lab",
+                "bit_width": 8,
+                "initial_bits": [
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                "signed": true,
+                "goal": {
+                  "type": "match_decimal",
+                  "target": -5
+                }
+              },
+              "goal_description": "Toggle bits until signed decimal equals `-5`.",
+              "hint": "Start from `5` (`00000101`), invert every bit (`11111010`), then add `1`.",
+              "explanation": "`11111011` is `251` unsigned, or `251 - 256 = -5` in 8-bit signed two's complement (`int8_t`)."
+            }
+          ]
+        },
+        {
+          "id": "c-bitwise-ops",
+          "order_index": 2,
+          "title": "Bitwise Operators & Bitmasks",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c18-s1",
+              "title": "Packing Flags Into Single Integers",
+              "body_markdown": "Systems C packs multiple boolean flags into one integer using bitwise operators:\n\n- **Test** flag: `flags & MASK`\n- **Set** flag: `flags |= MASK`\n- **Clear** flag: `flags &= ~MASK`\n- **Toggle** flag: `flags ^= MASK`\n- **Shift**: `1u << n` creates a mask for bit `n`.",
+              "visual_preview": "#define READ  (1u << 0)  // 0001\n#define WRITE (1u << 1)  // 0010\nflags |= WRITE;           // set bit 1",
+              "key_takeaway": "Use unsigned types (`uint32_t`) when shifting bits so you avoid signed overflow UB."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c18-s2",
+              "prompt": "Clear bit `MASK` inside `flags` while leaving all other bits untouched.",
+              "template_segments": [
+                "flags ",
+                " ~MASK;"
+              ],
+              "blanks": [
+                {
+                  "id": "op",
+                  "answer": "&="
+                }
+              ],
+              "word_bank": [
+                "&=",
+                "|=",
+                "^=",
+                "<<="
+              ],
+              "hint": "AND with the inverted mask.",
+              "explanation": "`flags &= ~MASK` zeros out every bit set in `MASK` and preserves every other bit."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "c18-s3",
+              "prompt": "Set the 4-bit `flags` register so masking with `5` (`0101\u2082`) yields `5`.",
+              "diagram": {
+                "kind": "binary_bit_lab",
+                "bit_width": 4,
+                "initial_bits": [
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                "signed": false,
+                "goal": {
+                  "type": "bitwise_result",
+                  "operation": "and",
+                  "operand": 5,
+                  "expected": 5
+                }
+              },
+              "goal_description": "Make `(flags & 5) == 5`.",
+              "hint": "Which bits are `1` in `5` (`0101\u2082`)?",
+              "explanation": "Bitwise AND keeps only bits that are `1` in both operands, so turning on bit 2 (4) and bit 0 (1) guarantees `(flags & 5) == 5`."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "c18-s4",
+              "template_id": "tpl-c-binary",
+              "difficulty": "intermediate",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-preprocessor-projects",
+      "order_index": 6,
+      "title": "Preprocessor, Multi-File Builds & CLI",
+      "description": "Write safe preprocessor macros, split programs cleanly across headers and .c units, and parse command-line arguments (Ch. 17\u201319).",
+      "lessons": [
+        {
+          "id": "c-preprocessor-macros",
+          "order_index": 0,
+          "title": "Preprocessor & Macro Traps",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c19-s1",
+              "title": "Blind Text Substitution Before Compilation",
+              "body_markdown": "The preprocessor runs *before* the compiler sees your code. `#define` does raw text replacement\u2014not typed evaluation!\n\nAlways wrap **every parameter and the whole body** in parentheses: **`#define SQR(x) ((x) * (x))`**. Still, passing **`SQR(i++)`** expands to `((i++) * (i++))`\u2014double evaluation and UB! Prefer `static inline` functions when possible.",
+              "visual_preview": "#define SQR(x) ((x) * (x))\n// Without parens: SQR(1 + 2) -> 1 + 2 * 1 + 2 = 5!",
+              "key_takeaway": "Parenthesize macro arguments and bodies, and never pass side effects like `i++` to a macro."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c19-s2",
+              "prompt": "What does `printf(\"%d\\n\", SQR(2 + 3));` print with this buggy macro?",
+              "code_snippet": "#define SQR(x) x * x\nprintf(\"%d\\n\", SQR(2 + 3));",
+              "options": [
+                "25",
+                "11",
+                "10",
+                "Compile error"
+              ],
+              "correct_index": 1,
+              "hint": "Replace `x` literally with `2 + 3` before doing math.",
+              "explanation": "`SQR(2 + 3)` expands to `2 + 3 * 2 + 3`. Multiplication binds tighter, giving `2 + 6 + 3 = 11` instead of `25`!"
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c19-s3",
+              "prompt": "Compile the debug log block only when `DEBUG` is defined.",
+              "template_segments": [
+                "#",
+                " DEBUG\n    puts(\"trace\");\n#endif"
+              ],
+              "blanks": [
+                {
+                  "id": "dir",
+                  "answer": "ifdef"
+                }
+              ],
+              "word_bank": [
+                "ifdef",
+                "define",
+                "include",
+                "else"
+              ],
+              "hint": "Conditional directive checking whether a macro exists.",
+              "explanation": "`#ifdef DEBUG` includes the block only when `DEBUG` is defined (e.g., via `-DDEBUG`)."
+            }
+          ]
+        },
+        {
+          "id": "c-multifile-headers",
+          "order_index": 1,
+          "title": "Headers, Include Guards & Linking",
+          "estimated_minutes": 4,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c20-s1",
+              "title": "Separate Interface (.h) From Implementation (.c)",
+              "body_markdown": "Large C projects split into multiple translation units:\n\n- Put **declarations** (prototypes, `struct`/`typedef`, `extern`) in `.h` headers.\n- Put **definitions** (function bodies) in `.c` files.\n- Wrap headers in **include guards** (`#ifndef`/`#define`/`#endif`) so double-including doesn't redefine types.\n\nEach `.c` compiles into a `.o` object file; the **linker** combines them into one executable.",
+              "visual_preview": "#ifndef MATH_H\n#define MATH_H\nint add(int a, int b);\n#endif",
+              "key_takeaway": "Declare in `.h`, define in `.c`, and always guard headers against double inclusion."
+            },
+            {
+              "type": "order_blocks",
+              "id": "c20-s2",
+              "prompt": "Order the stages of turning `main.c` and `util.c` into an executable binary.",
+              "blocks": [
+                {
+                  "id": "pp",
+                  "text": "Preprocess #include & #define"
+                },
+                {
+                  "id": "cmp",
+                  "text": "Compile each .c into a .o object file"
+                },
+                {
+                  "id": "lnk",
+                  "text": "Link .o files and libc into one executable"
+                },
+                {
+                  "id": "run",
+                  "text": "OS loads and runs main()"
+                }
+              ],
+              "correct_order": [
+                "pp",
+                "cmp",
+                "lnk",
+                "run"
+              ],
+              "hint": "Text expansion happens first; combining object files happens after compiling.",
+              "explanation": "The toolchain preprocesses each translation unit, compiles to `.o` machine code, links all `.o` files together, and then executes `main()`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c20-s3",
+              "prompt": "What happens if you define `int helper(void) { return 1; }` inside a `.h` included by two `.c` files?",
+              "code_snippet": "// bad.h\nint helper(void) { return 1; }",
+              "options": [
+                "It compiles and links faster",
+                "Linker error: multiple definition of `helper`",
+                "Include guards fix duplicate definitions across `.c` files",
+                "The compiler silently deletes the second copy"
+              ],
+              "correct_index": 1,
+              "hint": "Include guards only protect within a single `.c` compilation unit.",
+              "explanation": "Both `.o` files end up defining `helper`, so the linker fails with a duplicate symbol error. Put only the prototype in `.h` (or mark it `static inline`)."
+            }
+          ]
+        },
+        {
+          "id": "c-cli-environment",
+          "order_index": 2,
+          "title": "argc, argv & Exit Codes",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c21-s1",
+              "title": "Reading Command-Line Arguments",
+              "body_markdown": "Programs receive CLI flags through **`int main(int argc, char *argv[])`**:\n\n- **`argc`** is the argument count (including the program name).\n- **`argv[0]`** is typically the program name.\n- User arguments start at **`argv[1]`**, and **`argv[argc]`** is guaranteed `NULL`.\n\nUse **`EXIT_SUCCESS`**/**`EXIT_FAILURE`** from `<stdlib.h>` and **`getenv(\"VAR\")`** (which can return `NULL`) for environment variables.",
+              "visual_preview": "if (argc < 2) return EXIT_FAILURE;\nprintf(\"Hello %s\\n\", argv[1]);\nreturn EXIT_SUCCESS;",
+              "key_takeaway": "Always check `argc` before indexing `argv[1]`, and check `getenv()` for `NULL`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c21-s2",
+              "prompt": "When you run `./calc 10 + 5`, what are `argc` and `argv[1]`?",
+              "code_snippet": "./calc 10 + 5",
+              "options": [
+                "`argc == 3`, `argv[1] == \"+\"`",
+                "`argc == 4`, `argv[1] == \"10\"`",
+                "`argc == 4`, `argv[1] == \"./calc\"`",
+                "`argc == 3`, `argv[1] == \"10\"`"
+              ],
+              "correct_index": 1,
+              "hint": "Remember that `argv[0]` holds the program invocation name.",
+              "explanation": "The four arguments are `\"./calc\"` (`0`), `\"10\"` (`1`), `\"+\"` (`2`), and `\"5\"` (`3`), so `argc == 4` and `argv[1]` is `\"10\"`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c21-s3",
+              "prompt": "Guard against missing `HOME` when reading an environment variable.",
+              "template_segments": [
+                "char *home = ",
+                "(\"HOME\");\nif (home == NULL) return EXIT_FAILURE;"
+              ],
+              "blanks": [
+                {
+                  "id": "fn",
+                  "answer": "getenv"
+                }
+              ],
+              "word_bank": [
+                "getenv",
+                "argv",
+                "fopen",
+                "getvar"
+              ],
+              "hint": "Standard `<stdlib.h>` lookup function.",
+              "explanation": "`getenv(\"HOME\")` returns a pointer to the value string, or `NULL` if the variable is unset."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-c-advanced-systems",
+      "order_index": 7,
+      "title": "Advanced Structs, Function Pointers & Concurrency",
+      "description": "Reason about struct padding and tagged unions, pass behavior via function pointers, and protect shared state in C11 threads (Ch. 20, 22\u201323, 39).",
+      "lessons": [
+        {
+          "id": "c-structs-padding-unions",
+          "order_index": 0,
+          "title": "Padding, enum & union",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c22-s1",
+              "title": "Alignment Padding & Tagged Unions",
+              "body_markdown": "CPUs read multi-byte fields faster at aligned addresses, so compilers insert hidden **padding bytes** inside structs. Reordering fields largest-to-smallest often shrinks `sizeof(s)`.\n\nA **`union`** overlays all fields at the **same memory address** (sized to the largest member). Pair an **`enum`** tag with a `union` inside a `struct` to build a safe **tagged union**.",
+              "visual_preview": "struct val {\n    enum { V_INT, V_FLT } kind;\n    union { int i; double d; } as;\n};",
+              "key_takeaway": "Never assume `sizeof(struct)` equals the sum of its members\u2014always ask `sizeof`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c22-s2",
+              "prompt": "If `char` is 1 byte and `int` is 4 bytes (4-byte aligned), why is `sizeof(struct s)` typically 8 bytes?",
+              "code_snippet": "struct s { char flag; int count; };",
+              "options": [
+                "Every `char` inside a struct becomes 4 bytes",
+                "3 padding bytes are inserted after `flag` to align `count`",
+                "Structs always store a 3-byte hidden header",
+                "C doubles struct sizes for future growth"
+              ],
+              "correct_index": 1,
+              "hint": "Check the alignment offset where `count` must begin.",
+              "explanation": "`flag` occupies byte 0, bytes 1\u20133 are padding so `count` starts at aligned offset 4, and `count` occupies bytes 4\u20137 (total 8)."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c22-s3",
+              "prompt": "Declare a type whose fields share the exact same starting memory address.",
+              "template_segments": [
+                "typedef ",
+                " {\n    int i;\n    float f;\n} Num;"
+              ],
+              "blanks": [
+                {
+                  "id": "kw",
+                  "answer": "union"
+                }
+              ],
+              "word_bank": [
+                "union",
+                "struct",
+                "enum",
+                "static"
+              ],
+              "hint": "Only one member holds a valid value at a time.",
+              "explanation": "A `union` overlaps all members at offset 0; a `struct` places them sequentially."
+            }
+          ]
+        },
+        {
+          "id": "c-function-pointers",
+          "order_index": 1,
+          "title": "Double Pointers & Function Pointers",
+          "estimated_minutes": 3,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c23-s1",
+              "title": "Pointing to Pointers & Pointing to Code",
+              "body_markdown": "A double pointer **`int **pp`** stores the address of a pointer\u2014handy when a function must redirect the caller's pointer (e.g., `argv` is `char **`).\n\nA **function pointer** stores a function's address so you can pass behavior to APIs like **`qsort`**: write parentheses around `*name`, e.g., **`int (*cmp)(int, int)`**.",
+              "visual_preview": "int add(int a, int b) { return a + b; }\nint (*op)(int, int) = add;\nint r = op(2, 3);  // 5",
+              "key_takeaway": "Without parens, `int *cmp(int, int)` is a function returning `int *`, not a function pointer!"
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c23-s2",
+              "prompt": "What does `int *f(int, int);` declare?",
+              "code_snippet": "int *f(int, int);",
+              "options": [
+                "A pointer to a function taking two `int`s and returning `int`",
+                "A function taking two `int`s and returning `int *`",
+                "An array of two `int` pointers",
+                "A syntax error in C"
+              ],
+              "correct_index": 1,
+              "hint": "`()` binds tighter than `*` in C declarations.",
+              "explanation": "Without parentheses around `*f`, C parses `f(int, int)` first\u2014declaring a function returning `int *`. Write `int (*f)(int, int);` for a function pointer."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "c23-s3",
+              "prompt": "Complete the signature to pass a comparator function pointer to `apply`.",
+              "template_segments": [
+                "int apply(int a, int b, int ",
+                "(int, int));"
+              ],
+              "blanks": [
+                {
+                  "id": "fp",
+                  "answer": "(*fn)"
+                }
+              ],
+              "word_bank": [
+                "(*fn)",
+                "*fn",
+                "fn*",
+                "(&fn)"
+              ],
+              "hint": "Wrap `*fn` in parentheses so `*` binds to `fn`.",
+              "explanation": "`int (*fn)(int, int)` declares parameter `fn` as a pointer to a function taking two `int`s and returning `int`."
+            }
+          ]
+        },
+        {
+          "id": "c-threads-ub",
+          "order_index": 2,
+          "title": "C11 Threads, Mutexes & Undefined Behavior",
+          "estimated_minutes": 4,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "c24-s1",
+              "title": "Safe Sharing & Respecting the C Contract",
+              "body_markdown": "C11 provides `<threads.h>` (**`thrd_create`**, **`thrd_join`**) and mutexes (**`mtx_lock`**, **`mtx_unlock`**). If two threads touch the same variable and at least one writes without synchronization, that **data race** is **undefined behavior** (UB).\n\nTreat UB as a broken contract with the compiler: signed overflow, out-of-bounds access, use-after-free, and data races let the optimizer emit anything.",
+              "visual_preview": "mtx_lock(&mu);\nshared_count++;\nmtx_unlock(&mu);",
+              "key_takeaway": "Always guard shared mutable state with a mutex (or `_Atomic`) and join threads before exit."
+            },
+            {
+              "type": "order_blocks",
+              "id": "c24-s2",
+              "prompt": "Order the safe critical-section operations to increment a shared counter.",
+              "blocks": [
+                {
+                  "id": "lock",
+                  "text": "mtx_lock(&mu);"
+                },
+                {
+                  "id": "upd",
+                  "text": "shared_count++;"
+                },
+                {
+                  "id": "unl",
+                  "text": "mtx_unlock(&mu);"
+                },
+                {
+                  "id": "join",
+                  "text": "thrd_join(t, NULL);"
+                }
+              ],
+              "correct_order": [
+                "lock",
+                "upd",
+                "unl",
+                "join"
+              ],
+              "hint": "Lock before mutating, unlock after, then wait for the thread to finish.",
+              "explanation": "Holding `mu` during `shared_count++` prevents concurrent read-modify-write data races, and `thrd_join` ensures the thread completes before cleanup."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "c24-s3",
+              "prompt": "Why is 'it worked on my laptop' never a safe test for undefined behavior in C?",
+              "code_snippet": "int buf[4];\nbuf[4] = 99;  // out of bounds",
+              "options": [
+                "UB is only a warning in debug builds",
+                "The compiler may optimize assuming UB never happens, breaking differently across builds",
+                "C automatically bounds-checks arrays in release mode",
+                "UB always crashes immediately on the exact line"
+              ],
+              "correct_index": 1,
+              "hint": "Think about what C's standard guarantees when a contract is violated.",
+              "explanation": "The C standard places zero requirements on programs containing UB\u2014an upgrade, optimization flag (`-O2`), or platform change can expose silent corruption."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "c24-s4",
+              "template_id": "tpl-c-boolean",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "drill_templates": [
+    {
+      "id": "tpl-c-boolean",
+      "title": "C Boolean Guard Evaluation",
+      "family": "boolean_eval",
+      "difficulty": "beginner",
+      "topic": "c_boolean_guards",
+      "config": {
+        "topic": "c_boolean_guards"
+      }
+    },
+    {
+      "id": "tpl-c-trace",
+      "title": "C Loop & Accumulator Trace",
+      "family": "trace_output",
+      "difficulty": "beginner",
+      "topic": "c_loop_tracing",
+      "config": {
+        "topic": "c_loop_tracing"
+      }
+    },
+    {
+      "id": "tpl-c-bigo",
+      "title": "C Buffer & Search Complexity",
+      "family": "complexity_bigo",
+      "difficulty": "intermediate",
+      "topic": "c_buffer_complexity",
+      "config": {
+        "topic": "c_buffer_complexity"
+      }
+    },
+    {
+      "id": "tpl-c-binary",
+      "title": "C Bitwise & Binary Masks",
+      "family": "binary_conversion",
+      "difficulty": "intermediate",
+      "topic": "c_bitwise_binary",
+      "config": {
+        "topic": "c_bitwise_binary"
+      }
+    }
+  ]
+}
