@@ -2,7 +2,7 @@
   "schema_version": 1,
   "manifest": {
     "id": "beej-c-programming",
-    "title": "Beej's Guide to C Programming",
+    "title": "Guide to C Programming",
     "subtitle": "Start from your first \"Hello, world!\" and build step-by-step mastery over variables, pointers, arrays, strings, structs, manual memory allocation, bit manipulation, the preprocessor, multi-file builds, and C concurrency in tiny interactive lessons (beej.us/guide/bgc).",
     "category": "Programming",
     "difficulty": "Beginner to Advanced",
