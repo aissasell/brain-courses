@@ -1,0 +1,917 @@
+{
+  "schema_version": 1,
+  "manifest": {
+    "id": "rust-programming-book",
+    "title": "The Rust Programming Language",
+    "subtitle": "Master ownership, borrowing, enums, traits, lifetimes, concurrency, and async Rust — interactively adapted from the official Rust Book.",
+    "category": "Programming",
+    "difficulty": "Beginner to Advanced",
+    "version": 1,
+    "module_count": 6,
+    "lesson_count": 18,
+    "estimated_minutes": 110,
+    "storage_path": "rust-programming-book/v1/bundle.json",
+    "bundle_sha256": "",
+    "accent_hex": "#FAB387"
+  },
+  "modules": [
+    {
+      "id": "mod-rust-foundations",
+      "order_index": 0,
+      "title": "Getting Started & Foundations",
+      "description": "Set up Cargo, write your first Rust programs, and master variables, types, and expression-based control flow (Ch. 1–3).",
+      "lessons": [
+        {
+          "id": "les-hello-cargo",
+          "order_index": 0,
+          "title": "Hello, Cargo & Guessing Game",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "r1-s1",
+              "title": "Cargo Is Rust's Build System & Package Manager",
+              "body_markdown": "Every real Rust project starts with **Cargo**, which manages dependencies (`Cargo.toml`), compiles code, and runs tests.\n\nExecution always begins in `fn main()`. Functions ending with `!` like `println!` are **macros**, not ordinary functions.",
+              "visual_preview": "cargo new guessing_game\ncargo run   # builds & executes src/main.rs",
+              "key_takeaway": "A trailing `!` signals a Rust macro (e.g., `println!`), and `cargo check` verifies types fast without emitting a binary."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "r1-s2",
+              "prompt": "Which Cargo command checks that your project compiles without spending time producing an executable binary?",
+              "code_snippet": "cargo _____",
+              "options": ["cargo run", "cargo check", "cargo init", "cargo clean"],
+              "correct_index": 1,
+              "hint": "Developers run this repeatedly while iterating on compiler errors.",
+              "explanation": "`cargo check` runs type checking and borrow checking without the slower code-generation/linking step, making it much faster than `cargo build`."
+            },
+            {
+              "type": "order_blocks",
+              "id": "r1-s3",
+              "prompt": "Arrange the core steps to read a user's guess from standard input (Ch. 2).",
+              "blocks": [
+                { "id": "b_use", "text": "use std::io;" },
+                { "id": "b_str", "text": "let mut guess = String::new();" },
+                { "id": "b_read", "text": "io::stdin().read_line(&mut guess)" },
+                { "id": "b_expect", "text": "    .expect(\"Failed to read line\");" }
+              ],
+              "correct_order": ["b_use", "b_str", "b_read", "b_expect"],
+              "hint": "Import `std::io`, allocate a mutable String buffer, call `read_line`, then handle the `Result`.",
+              "explanation": "`read_line` appends into `&mut guess` and returns an `io::Result`, which `.expect(...)` unwraps or panics on error."
+            }
+          ]
+        },
+        {
+          "id": "les-vars-mutability",
+          "order_index": 1,
+          "title": "Variables, Mutability & Shadowing",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "r2-s1",
+              "title": "Immutable by Default",
+              "body_markdown": "In Rust, bindings created with `let` are **immutable by default**. You must opt in to mutation with `let mut`.\n\n**Shadowing** lets you redeclare a variable with `let x = ...;`, creating a new immutable binding—and even changing its **type**.",
+              "visual_preview": "let spaces = \"   \";       // &str\nlet spaces = spaces.len(); // usize (shadowed!)",
+              "key_takeaway": "`const` is always immutable, requires a type annotation, and must be evaluated at compile time; `let` shadowing can transform types."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "r2-s2",
+              "prompt": "Make the counter binding mutable so `count += 1` compiles.",
+              "template_segments": ["let ", " count = 0;\ncount += 1;"],
+              "blanks": [{ "id": "kw", "answer": "mut" }],
+              "word_bank": ["var", "mut", "const", "ref"],
+              "hint": "Which keyword explicitly opts a `let` binding into mutability?",
+              "explanation": "Rust prevents accidental state changes by requiring `let mut` whenever a binding's value is mutated in place."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "r2-s3",
+              "prompt": "Why does shadowing succeed where `let mut spaces = \"   \"; spaces = spaces.len();` fails?",
+              "code_snippet": "let spaces = \"   \";\nlet spaces = spaces.len();",
+              "options": [
+                "Shadowing converts the integer back into a string automatically",
+                "Shadowing creates a brand-new variable binding, which may have a different type",
+                "Mutable variables cannot hold integers in Rust",
+                "The compiler ignores the first declaration only for strings"
+              ],
+              "correct_index": 1,
+              "hint": "A `mut` variable can change value, not type.",
+              "explanation": "Re-using `let` creates a new variable with the same name, allowing a type change while keeping the resulting binding immutable."
+            }
+          ]
+        },
+        {
+          "id": "les-types-control-flow",
+          "order_index": 2,
+          "title": "Data Types, Bit Widths & Control Flow",
+          "estimated_minutes": 7,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "r3-s1",
+              "title": "Scalar Types & Expressions",
+              "body_markdown": "Rust is statically typed. Its signed integers (`i8`, `i16`, `i32`, `i64`, `i128`, `isize`) use **two's complement** binary representation (`i8` ranges from `-128` to `127`).\n\nNearly everything in Rust—including `{ ... }`, `if/else`, and `loop`—is an **expression**. Omitting the trailing semicolon returns a block's value.",
+              "visual_preview": "let y = {\n    let x = 3;\n    x + 1   // no semicolon -> evaluates to 4\n};",
+              "key_takeaway": "Adding a semicolon turns an expression into a statement returning unit `()`."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "r3-s2",
+              "prompt": "Rust's `i8` stores signed integers in 8-bit two's complement. Toggle the bits to encode `-5`.",
+              "diagram": {
+                "kind": "binary_bit_lab",
+                "bit_width": 8,
+                "initial_bits": [false, false, false, false, false, false, false, false],
+                "signed": true,
+                "goal": { "type": "match_decimal", "target": -5 }
+              },
+              "goal_description": "Encode signed 8-bit value -5 (two's complement).",
+              "hint": "Flip all bits of 5 (00000101) to 11111010, then add 1 -> 11111011 (-128 + 64 + 32 + 16 + 8 + 2 + 1 = -5).",
+              "explanation": "In two's complement, `-5` as an `i8` is `11111011` (`0xFB`). Rust uses this representation for all signed integers."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "r3-s3",
+              "prompt": "What does this function return?",
+              "code_snippet": "fn five() -> i32 {\n    5;\n}",
+              "options": ["5", "()", "Compile error: mismatched types", "0"],
+              "correct_index": 2,
+              "hint": "Look closely at the semicolon after `5`.",
+              "explanation": "`5;` is a statement that evaluates to `()` (unit), which does not match the declared return type `i32`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "r3-s4",
+              "prompt": "Return a value directly from an infinite `loop` using `break`.",
+              "template_segments": ["let result = loop {\n    counter += 1;\n    if counter == 10 { ", " counter * 2; }\n};"],
+              "blanks": [{ "id": "kw", "answer": "break" }],
+              "word_bank": ["break", "yield", "continue", "exit"],
+              "hint": "Which loop control keyword accepts a return expression in Rust?",
+              "explanation": "Placing an expression after `break` exits the `loop` and yields that value as the result of the `loop` expression."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-ownership-borrowing",
+      "order_index": 1,
+      "title": "Ownership, Borrowing & Slices",
+      "description": "Understand Rust's signature memory-safety guarantee without a garbage collector (Ch. 4).",
+      "lessons": [
+        {
+          "id": "les-ownership-rules",
+          "order_index": 0,
+          "title": "What Is Ownership?",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "o1-s1",
+              "title": "Three Rules of Ownership",
+              "body_markdown": "1. Each value in Rust has an **owner**.\n2. There can only be **one owner** at a time.\n3. When the owner goes out of scope, the value is **dropped**.\n\nAssigning a heap-owning type like `String` **moves** ownership to prevent double-free bugs. Stack-only scalar types implement `Copy`.",
+              "visual_preview": "let s1 = String::from(\"hi\");\nlet s2 = s1;  // s1 is MOVED and invalidated!",
+              "key_takeaway": "Use `.clone()` when you genuinely need a deep heap copy; otherwise prefer moving or borrowing."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "o1-s2",
+              "prompt": "What happens when you compile this snippet?",
+              "code_snippet": "let s1 = String::from(\"hello\");\nlet s2 = s1;\nprintln!(\"{s1}\");",
+              "options": [
+                "Prints \"hello\" twice",
+                "Prints an empty string",
+                "Compile error: borrow of moved value `s1`",
+                "Runtime panic on double free"
+              ],
+              "correct_index": 2,
+              "hint": "`String` does not implement `Copy`.",
+              "explanation": "Ownership of the heap buffer moved into `s2`, invalidating `s1` at compile time so Rust never frees the same memory twice."
+            },
+            {
+              "type": "order_blocks",
+              "id": "o1-s3",
+              "prompt": "Order the lifecycle of a `String` created inside a scope.",
+              "blocks": [
+                { "id": "b_alloc", "text": "Allocate heap buffer when `String::from` runs" },
+                { "id": "b_move", "text": "Transfer ownership on assignment (`let s2 = s1;`)" },
+                { "id": "b_invalid", "text": "Compiler rejects further uses of `s1`" },
+                { "id": "b_drop", "text": "Call `drop(s2)` automatically at closing `}`" }
+              ],
+              "correct_order": ["b_alloc", "b_move", "b_invalid", "b_drop"],
+              "hint": "Trace from allocation through the move to the end of the block.",
+              "explanation": "Rust tracks the single live owner at compile time and inserts exactly one `drop` call when that owner exits scope."
+            }
+          ]
+        },
+        {
+          "id": "les-references-borrowing",
+          "order_index": 1,
+          "title": "References & Borrowing",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "o2-s1",
+              "title": "Borrowing Without Taking Ownership",
+              "body_markdown": "References (`&T` and `&mut T`) let you use a value without moving it.\n\n**The Aliasing XOR Mutability Rule:** At any given time, you may have **either** one mutable reference (`&mut T`) **or** any number of immutable references (`&T`), never both overlapping.",
+              "visual_preview": "let r1 = &s;     // OK\nlet r2 = &s;     // OK\n// let r3 = &mut s; // ERROR while r1/r2 are still used",
+              "key_takeaway": "This rule eliminates data races at compile time, and Rust also forbids dangling references."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "o2-s2",
+              "prompt": "Pass a mutable reference so `change` can append to `s`.",
+              "template_segments": ["fn change(some_string: ", " String) {\n    some_string.push_str(\", world\");\n}"],
+              "blanks": [{ "id": "ref_type", "answer": "&mut" }],
+              "word_bank": ["&", "&mut", "mut", "*mut"],
+              "hint": "It must both borrow AND allow mutation.",
+              "explanation": "`&mut String` borrows the value mutably so `change` can modify it in place without taking ownership."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "o2-s3",
+              "prompt": "Why does Rust forbid having a `&mut T` alive at the same time as a `&T` to the same data?",
+              "code_snippet": "let mut s = String::from(\"hi\");\nlet r1 = &s;\nlet r2 = &mut s; // error!",
+              "options": [
+                "To prevent readers from observing torn or invalidated memory (and prevent data races)",
+                "Because immutable references are stored on the heap",
+                "Only because `String` cannot exceed 16 bytes",
+                "It is only forbidden inside `async` functions"
+              ],
+              "correct_index": 0,
+              "hint": "Think about what happens if `r2` reallocates the buffer while `r1` still points to it.",
+              "explanation": "If a mutable borrow modifies or reallocates data while shared borrows read it, memory safety and thread safety break."
+            }
+          ]
+        },
+        {
+          "id": "les-slices",
+          "order_index": 2,
+          "title": "The Slice Type (`&str` & `&[T]`)",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "o3-s1",
+              "title": "Borrowing Contiguous Views",
+              "body_markdown": "A **slice** references a contiguous sequence inside a collection rather than the whole collection. It stores just a pointer and a length—zero copying!\n\nString literals have type `&str`. Prefer `&str` over `&String` in function parameters because `&str` accepts both literals and slices of a `String`.",
+              "visual_preview": "let hello: &str = &s[0..5];\nlet mid: &[i32] = &nums[1..4];",
+              "key_takeaway": "Because a slice is an immutable borrow, Rust stops you from calling `s.clear()` while the slice is still in use."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "o3-s2",
+              "prompt": "Binary search operates directly on a sorted slice `&[i32]`. Step through searching for `23` and answer the checkpoint.",
+              "diagram": {
+                "kind": "algorithm_stepper",
+                "algorithm": "binary_search",
+                "initial_array": [3, 7, 11, 18, 23, 31, 45],
+                "target": 23,
+                "checkpoints": [
+                  {
+                    "step_index": 0,
+                    "prompt": "What is the first midpoint index (low=0, high=6)?",
+                    "kind": "mid_index",
+                    "expected_value": "3"
+                  }
+                ]
+              },
+              "goal_description": "Identify the first midpoint index of the slice.",
+              "hint": "Compute `(0 + 6) / 2`.",
+              "explanation": "Index `3` holds `18 < 23`, so Rust's `slice::binary_search` narrows the sub-slice to indices `4..=6`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "o3-s3",
+              "prompt": "Which parameter signature is most idiomatic and flexible for reading text in Rust?",
+              "code_snippet": "fn first_word(s: _____) -> &str",
+              "options": ["String", "&String", "&str", "Box<str>"],
+              "correct_index": 2,
+              "hint": "Which type accepts both string literals and borrowed `String` values via deref coercion?",
+              "explanation": "`&str` works with `&String`, string literals, and sub-slices without unnecessary allocations."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-structs-enums",
+      "order_index": 2,
+      "title": "Structs, Enums & Pattern Matching",
+      "description": "Model domains cleanly with structs, algebraic enums, `Option<T>`, exhaustive `match`, and pattern syntax (Ch. 5, 6 & 19).",
+      "lessons": [
+        {
+          "id": "les-structs-methods",
+          "order_index": 0,
+          "title": "Structs & Method Syntax",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "s1-s1",
+              "title": "Grouping Data With Behavior",
+              "body_markdown": "Structs bundle named fields together. Attach methods and associated functions (like `Rectangle::square`) inside an `impl` block.\n\nMethods take `&self` (read), `&mut self` (mutate), or `self` (consume).",
+              "visual_preview": "impl Rectangle {\n    fn area(&self) -> u32 { self.width * self.height }\n}",
+              "key_takeaway": "Rust uses automatic referencing/dereferencing when calling `rect.area()`, so you rarely need `(&rect).area()`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "s1-s2",
+              "prompt": "Define the block that attaches methods to `Rectangle`.",
+              "template_segments": ["", " Rectangle {\n    fn width(&self) -> bool { self.width > 0 }\n}"],
+              "blanks": [{ "id": "kw", "answer": "impl" }],
+              "word_bank": ["impl", "class", "trait", "mod"],
+              "hint": "Short for 'implementation'.",
+              "explanation": "`impl Type { ... }` defines inherent methods and associated functions for a struct or enum."
+            },
+            {
+              "type": "order_blocks",
+              "id": "s1-s3",
+              "prompt": "Order the lines to derive `Debug`, define `User`, and implement a method.",
+              "blocks": [
+                { "id": "b_drv", "text": "#[derive(Debug)]" },
+                { "id": "b_def", "text": "struct User { active: bool }" },
+                { "id": "b_imp", "text": "impl User {" },
+                { "id": "b_fn", "text": "    fn is_active(&self) -> bool { self.active }" }
+              ],
+              "correct_order": ["b_drv", "b_def", "b_imp", "b_fn"],
+              "hint": "Attributes go directly above the struct definition, followed by the `impl` block.",
+              "explanation": "`#[derive(Debug)]` lets you print the struct with `{:?}` or `dbg!`."
+            }
+          ]
+        },
+        {
+          "id": "les-enums-match",
+          "order_index": 1,
+          "title": "Enums, `Option<T>` & `match`",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "s2-s1",
+              "title": "No `null` — Explicit Absence With `Option<T>`",
+              "body_markdown": "Rust enums can hold different data in each variant (e.g., `IpAddr::V4(u8, u8, u8, u8)`). Instead of `null`, Rust defines:\n\n```rust\nenum Option<T> { None, Some(T) }\n```\n\nThe `match` expression is **exhaustive**: the compiler guarantees every possible variant is handled.",
+              "visual_preview": "match maybe_num {\n    Some(x) => x + 1,\n    None => 0,\n}",
+              "key_takeaway": "If you forget a variant in `match`, your code will not compile—turning null-pointer bugs into compile-time checks."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "s2-s2",
+              "prompt": "Why won't `let sum: i8 = x + y;` compile when `x: i8` and `y: Option<i8>`?",
+              "code_snippet": "let x: i8 = 5;\nlet y: Option<i8> = Some(5);\nlet sum = x + y;",
+              "options": [
+                "Because `Option<i8>` and `i8` are distinct types; you must handle `None` first",
+                "Because `i8` cannot hold the value 10",
+                "Because `Some` is only valid for `i32`",
+                "Because `+` requires mutable operands"
+              ],
+              "correct_index": 0,
+              "hint": "The compiler forces you to prove `y` is actually present.",
+              "explanation": "Separating `T` from `Option<T>` ensures you always explicitly handle the absent (`None`) case."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "s2-s3",
+              "prompt": "Add the catch-all arm pattern that ignores the unmatched value.",
+              "template_segments": ["match dice_roll {\n    3 => add_hat(),\n    7 => remove_hat(),\n    ", " => (),\n}"],
+              "blanks": [{ "id": "wild", "answer": "_" }],
+              "word_bank": ["_", "else", "*", "default"],
+              "hint": "It's a single underscore character in Rust patterns.",
+              "explanation": "The `_` wildcard matches any value without binding it to a variable."
+            }
+          ]
+        },
+        {
+          "id": "les-patterns-if-let",
+          "order_index": 2,
+          "title": "Concise Patterns & Refutability",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "s3-s1",
+              "title": "`if let`, `let ... else` & Refutable Patterns",
+              "body_markdown": "When you only care about **one** variant, `if let Some(v) = opt` (or `let Some(v) = opt else { return; };`) is cleaner than a verbose `match`.\n\n**Irrefutable** patterns (`let x = 5`) always match; **refutable** patterns (`Some(x)`) can fail and belong in `if let`, `while let`, or `match` arms.",
+              "visual_preview": "if let Some(max) = config_max {\n    println!(\"max is {max}\");\n}",
+              "key_takeaway": "`match` arms can also add boolean **match guards**, like `Some(x) if x % 2 == 0 => ...`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "s3-s2",
+              "prompt": "Which statement uses an **irrefutable** pattern?",
+              "code_snippet": "// Compare pattern contexts",
+              "options": [
+                "let Some(x) = maybe_value;",
+                "let (a, b) = (1, 2);",
+                "if let Ok(v) = res { }",
+                "while let Some(item) = iter.next() { }"
+              ],
+              "correct_index": 1,
+              "hint": "Which pattern is guaranteed to match every possible value of its type?",
+              "explanation": "A tuple destructuring `(a, b)` matches any 2-tuple, whereas `Some(x)` and `Ok(v)` can fail to match."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "s3-s3",
+              "prompt": "Model a match guard `Some(x) if A && !B` (where `A` is present and `B` is error/blocked). Configure the inputs so the guard fires (`OUT = 1`).",
+              "diagram": {
+                "kind": "logic_circuit",
+                "nodes": [
+                  { "id": "a", "gate_type": "input", "label": "A", "x": 0.14, "y": 0.28, "initial_value": false },
+                  { "id": "b", "gate_type": "input", "label": "B", "x": 0.14, "y": 0.72, "initial_value": true },
+                  { "id": "inv", "gate_type": "not", "label": "NOT", "x": 0.36, "y": 0.72 },
+                  { "id": "g_and", "gate_type": "and", "label": "AND", "x": 0.62, "y": 0.5 },
+                  { "id": "out", "gate_type": "output", "label": "OUT", "x": 0.86, "y": 0.5 }
+                ],
+                "wires": [
+                  { "from": "a", "to": "g_and" },
+                  { "from": "b", "to": "inv" },
+                  { "from": "inv", "to": "g_and" },
+                  { "from": "g_and", "to": "out" }
+                ],
+                "mutable_input_ids": ["a", "b"],
+                "mutable_gate_ids": [],
+                "allowed_gate_types": [],
+                "target_outputs": [{ "node_id": "out", "expected": true }]
+              },
+              "goal_description": "Make the match guard output OUT = 1.",
+              "hint": "Set A = 1 and B = 0 so NOT(B) = 1.",
+              "explanation": "The guard `A && !B` evaluates to `true` only when `A` is `true` and `B` is `false`."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "s3-s4",
+              "template_id": "tpl-rust-bool",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-modules-collections-errors",
+      "order_index": 3,
+      "title": "Modules, Collections & Errors",
+      "description": "Organize larger crates, work with `Vec`, UTF-8 `String`, and `HashMap`, and handle errors idiomatically (Ch. 7–9).",
+      "lessons": [
+        {
+          "id": "les-packages-modules",
+          "order_index": 0,
+          "title": "Packages, Crates & Modules",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "m1-s1",
+              "title": "Privacy by Default",
+              "body_markdown": "A **package** contains a `Cargo.toml` and one or more **crates** (at most one library crate `src/lib.rs`, plus binary crates).\n\nItems inside a module are **private** by default. Mark them `pub` to expose them to parent or external modules, and bring paths into scope with `use`.",
+              "visual_preview": "pub mod front_of_house {\n    pub mod hosting { pub fn add_to_waitlist() {} }\n}",
+              "key_takeaway": "Making a struct `pub` does NOT make its fields `pub`—each field must opt in individually."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "m1-s2",
+              "prompt": "Expose the `hosting` submodule outside its parent module.",
+              "template_segments": ["", " mod hosting {\n    pub fn seat_at_table() {}\n}"],
+              "blanks": [{ "id": "vis", "answer": "pub" }],
+              "word_bank": ["pub", "export", "public", "open"],
+              "hint": "Three-letter Rust visibility keyword.",
+              "explanation": "Everything in Rust modules is private unless explicitly marked `pub`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "m1-s3",
+              "prompt": "Which keyword refers to the parent module in a relative path?",
+              "code_snippet": "use _____::deliver_order;",
+              "options": ["self", "super", "parent", "crate"],
+              "correct_index": 1,
+              "hint": "Similar to `..` in filesystem paths.",
+              "explanation": "`super` navigates one level up the module tree from the current module, while `crate` starts from the crate root."
+            }
+          ]
+        },
+        {
+          "id": "les-collections",
+          "order_index": 1,
+          "title": "Vectors, UTF-8 Strings & HashMaps",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "m2-s1",
+              "title": "Heap Collections in `std`",
+              "body_markdown": "- `Vec<T>`: growable contiguous array; `.get(i)` returns `Option<&T>` safely.\n- `String`: growable **UTF-8** bytes—Rust forbids integer indexing like `s[0]` because characters can span 1–4 bytes!\n- `HashMap<K, V>`: key-value store with ergonomic `.entry(k).or_insert(v)` API.",
+              "visual_preview": "map.entry(word).and_modify(|c| *c += 1).or_insert(1);",
+              "key_takeaway": "Iterate over text explicitly via `.chars()` (Unicode scalar values) or `.bytes()`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "m2-s2",
+              "prompt": "Why does Rust reject indexing a `String` with `let c = s[0];`?",
+              "code_snippet": "let hello = String::from(\"Здравствуйте\");\n// let h = &hello[0]; // ERROR",
+              "options": [
+                "Strings are stored as linked lists",
+                "UTF-8 characters can be multi-byte, so indexing by byte offset might split a character or be O(n)",
+                "Indexing is only supported on mutable strings",
+                "`String` cannot contain non-ASCII text"
+              ],
+              "correct_index": 1,
+              "hint": "How many bytes is a Cyrillic letter in UTF-8?",
+              "explanation": "Because UTF-8 encodes characters in 1 to 4 bytes, byte index `0` does not generally map to a valid Unicode scalar value."
+            },
+            {
+              "type": "order_blocks",
+              "id": "m2-s3",
+              "prompt": "Order the lines to count word occurrences using `HashMap::entry`.",
+              "blocks": [
+                { "id": "b_map", "text": "let mut map = HashMap::new();" },
+                { "id": "b_for", "text": "for word in text.split_whitespace() {" },
+                { "id": "b_ent", "text": "    let count = map.entry(word).or_insert(0);" },
+                { "id": "b_inc", "text": "    *count += 1;" }
+              ],
+              "correct_order": ["b_map", "b_for", "b_ent", "b_inc"],
+              "hint": "Create the map, loop over words, obtain the mutable reference via `entry`, then dereference and increment.",
+              "explanation": "`or_insert(0)` returns a `&mut i32` pointing directly into the map entry, which `*count += 1` updates in place."
+            }
+          ]
+        },
+        {
+          "id": "les-error-handling",
+          "order_index": 2,
+          "title": "Error Handling: `panic!`, `Result` & `?`",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "m3-s1",
+              "title": "Errors as Values",
+              "body_markdown": "Rust separates **unrecoverable** bugs (`panic!`) from **recoverable** failures (`Result<T, E>`):\n\n```rust\nenum Result<T, E> { Ok(T), Err(E) }\n```\n\nThe `?` operator unwraps `Ok(v)` or returns `Err(e.into())` early from the enclosing function.",
+              "visual_preview": "let mut text = String::new();\nFile::open(\"hi.txt\")?.read_to_string(&mut text)?;\nOk(text)",
+              "key_takeaway": "Reserve `unwrap()`/`expect()` for tests, prototypes, or invariants guaranteed by logic; use `Result` and `?` in libraries."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "m3-s2",
+              "prompt": "Propagate the `io::Error` automatically without writing a verbose `match`.",
+              "template_segments": ["fn read_name() -> Result<String, io::Error> {\n    std::fs::read_to_string(\"name.txt\")", "\n}"],
+              "blanks": [{ "id": "q", "answer": "?" }],
+              "word_bank": ["?", "!", "try", "catch"],
+              "hint": "A single punctuation operator introduced for error propagation.",
+              "explanation": "`?` returns early with the `Err` value if opening or reading fails, or evaluates to `Ok`'s inner value otherwise."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "m3-s3",
+              "prompt": "Which return type allows using `?` on a `Result<T, E>` inside a function?",
+              "code_snippet": "fn load() -> _____ { File::open(\"a.txt\")?; ... }",
+              "options": [
+                "Any function, even returning `i32`",
+                "Only functions returning `Result` (or `Option` / `FromResidual`)",
+                "Only `pub fn` functions",
+                "Only functions marked `unsafe`"
+              ],
+              "correct_index": 1,
+              "hint": "The caller must be able to receive the propagated error or `None`.",
+              "explanation": "`?` can only be used inside functions whose return type is compatible with the failure value (such as `Result` or `Option`)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-generics-traits-testing",
+      "order_index": 4,
+      "title": "Generics, Traits, Lifetimes & Testing",
+      "description": "Write reusable zero-cost abstractions, prove reference validity, and verify behavior with tests and iterators (Ch. 10–14).",
+      "lessons": [
+        {
+          "id": "les-generics-traits",
+          "order_index": 0,
+          "title": "Generics & Traits",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "g1-s1",
+              "title": "Zero-Cost Polymorphism via Monomorphization",
+              "body_markdown": "Generics (`fn largest<T: PartialOrd>(list: &[T]) -> &T`) avoid duplication with **no runtime penalty**: the compiler generates specialized machine code for each concrete type (**monomorphization**).\n\n**Traits** define shared behavior. You may only implement a trait for a type if **either** the trait or the type is local to your crate (the **orphan rule**).",
+              "visual_preview": "pub trait Summary {\n    fn summarize(&self) -> String;\n}",
+              "key_takeaway": "Use `where` clauses to keep multiple trait bounds readable on complex generic signatures."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "g1-s2",
+              "prompt": "Define a shared behavior interface named `Summary`.",
+              "template_segments": ["pub ", " Summary {\n    fn summarize(&self) -> String;\n}"],
+              "blanks": [{ "id": "kw", "answer": "trait" }],
+              "word_bank": ["trait", "interface", "protocol", "struct"],
+              "hint": "Rust's keyword for shared behavior.",
+              "explanation": "Traits declare method signatures (and optional default implementations) that types can implement."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "g1-s3",
+              "prompt": "What is the runtime cost of generic functions like `Option<T>` compared to hand-written type-specific code?",
+              "code_snippet": "let int_opt: Option<i32> = Some(5);\nlet float_opt: Option<f64> = Some(5.0);",
+              "options": [
+                "Heap allocation per generic call",
+                "Virtual table (vtable) lookup on every call",
+                "Zero extra cost — Rust monomorphizes generics at compile time",
+                "Garbage collection pause on drop"
+              ],
+              "correct_index": 2,
+              "hint": "Think about what `rustc` generates during compilation.",
+              "explanation": "Monomorphization turns generic definitions into concrete, statically dispatched types/functions at compile time."
+            }
+          ]
+        },
+        {
+          "id": "les-lifetimes",
+          "order_index": 1,
+          "title": "Validating References with Lifetimes",
+          "estimated_minutes": 6,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "g2-s1",
+              "title": "Connecting Input & Output Borrows",
+              "body_markdown": "Lifetime annotations like `'a` do **not** change how long values live; they tell the borrow checker how the lifetimes of references **relate** to each other.\n\nIn `fn longest<'a>(x: &'a str, y: &'a str) -> &'a str`, the returned reference is guaranteed to stay valid for at least the **overlap** (shorter) of `x` and `y`.",
+              "visual_preview": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}",
+              "key_takeaway": "Common signatures omit explicit `'a` thanks to Rust's three **lifetime elision rules**. `'static` lives for the whole program."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "g2-s2",
+              "prompt": "What does adding `'a` to `longest<'a>(x: &'a str, y: &'a str) -> &'a str` do?",
+              "code_snippet": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str",
+              "options": [
+                "Extends the shorter input string's lifetime on the heap",
+                "Describes the relationship so the returned reference cannot outlive either input",
+                "Prevents either string from ever being dropped",
+                "Converts both arguments into `'static` slices"
+              ],
+              "correct_index": 1,
+              "hint": "Lifetimes are a contract checked at compile time, never a runtime feature.",
+              "explanation": "Lifetime parameters express constraints allowing the borrow checker to reject calls where the returned borrow would dangle."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "g2-s3",
+              "prompt": "Annotate the special lifetime for references valid for the entire duration of the program.",
+              "template_segments": ["let s: &", " str = \"I live in the binary\";"],
+              "blanks": [{ "id": "lt", "answer": "'static" }],
+              "word_bank": ["'static", "'global", "'forever", "'a"],
+              "hint": "All string literals have this lifetime.",
+              "explanation": "String literals are baked into the compiled binary and are therefore always valid for the `'static` lifetime."
+            }
+          ]
+        },
+        {
+          "id": "les-tests-iterators",
+          "order_index": 2,
+          "title": "Tests, Closures & Iterators",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "g3-s1",
+              "title": "Automated Tests & Zero-Cost Pipelines",
+              "body_markdown": "Mark unit test functions with `#[test]` inside `#[cfg(test)] mod tests` and verify invariants with `assert_eq!` or `assert!`. Run them with `cargo test`.\n\n**Iterators** are **lazy**: adapters like `.filter(...)` and `.map(...)` do zero work until consumed by `.collect()` or `.sum()`—compiling down to loops just as fast as hand-written code (Ch. 13.4).",
+              "visual_preview": "let sum: i32 = nums.iter().filter(|x| **x > 0).map(|x| x * 2).sum();",
+              "key_takeaway": "Closures automatically capture their environment via `Fn`, `FnMut`, or `FnOnce` depending on how they use captured variables."
+            },
+            {
+              "type": "order_blocks",
+              "id": "g3-s2",
+              "prompt": "Order the lines of a standard Rust unit test module.",
+              "blocks": [
+                { "id": "b_cfg", "text": "#[cfg(test)]" },
+                { "id": "b_mod", "text": "mod tests { use super::*;" },
+                { "id": "b_attr", "text": "    #[test]" },
+                { "id": "b_fn", "text": "    fn adds_two() { assert_eq!(4, add_two(2)); } }" }
+              ],
+              "correct_order": ["b_cfg", "b_mod", "b_attr", "b_fn"],
+              "hint": "Conditional compilation attribute on the module, then `#[test]` on the function.",
+              "explanation": "`#[cfg(test)]` ensures test code is only compiled during `cargo test`, keeping release builds slim."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "g3-s3",
+              "prompt": "Why does `vec![1, 2, 3].iter().map(|x| x + 1);` emit a compiler warning?",
+              "code_snippet": "vec![1, 2, 3].iter().map(|x| x + 1);",
+              "options": [
+                "`map` cannot accept a closure",
+                "Iterators are lazy, so without a consumer like `.collect()` nothing runs",
+                "`iter()` only works on strings",
+                "`vec!` is deprecated in Rust"
+              ],
+              "correct_index": 1,
+              "hint": "What actually pulls items through an iterator adapter chain?",
+              "explanation": "Iterator adapters do no work until a consuming adapter (like `.collect()`, `.sum()`, or a `for` loop) drives them."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "g3-s4",
+              "template_id": "tpl-rust-trace",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-pointers-concurrency-advanced",
+      "order_index": 5,
+      "title": "Smart Pointers, Concurrency & Advanced Rust",
+      "description": "Master heap indirection, fearless threads, async/await, trait objects, `unsafe`, and macros (Ch. 15–20).",
+      "lessons": [
+        {
+          "id": "les-smart-pointers",
+          "order_index": 0,
+          "title": "Smart Pointers: `Box`, `Rc` & `RefCell`",
+          "estimated_minutes": 6,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "p1-s1",
+              "title": "Beyond Plain References",
+              "body_markdown": "Smart pointers own the data they point to and implement `Deref` and `Drop`:\n- `Box<T>`: single-owner heap allocation (essential for recursive types like `enum List`).\n- `Rc<T>`: single-threaded **reference-counted** shared ownership.\n- `RefCell<T>`: **interior mutability** — enforces borrowing rules at **runtime** instead of compile time.",
+              "visual_preview": "let shared = Rc::new(RefCell::new(vec![1, 2]));",
+              "key_takeaway": "Combine `Weak<T>` with `Rc<T>` to break reference cycles that would otherwise leak memory."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "p1-s2",
+              "prompt": "Which smart pointer lets you have multiple owners of immutable data on a **single thread**?",
+              "code_snippet": "let a = _____::new(Cons(5, ...));\nlet b = Cons(3, _____::clone(&a));",
+              "options": ["Box<T>", "Rc<T>", "RefCell<T>", "&mut T"],
+              "correct_index": 1,
+              "hint": "Its name stands for 'Reference Counted'.",
+              "explanation": "`Rc<T>` increments a strong count on `Rc::clone` and drops the inner value once the last owner goes out of scope (use `Arc<T>` across threads)."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "p1-s3",
+              "prompt": "Wrap recursive enum variants so Rust knows the type's size at compile time.",
+              "template_segments": ["enum List {\n    Cons(i32, ", "<List>),\n    Nil,\n}"],
+              "blanks": [{ "id": "ptr", "answer": "Box" }],
+              "word_bank": ["Box", "Cell", "Pin", "Vec"],
+              "hint": "Simple fixed-size pointer to heap-allocated data.",
+              "explanation": "`Box<List>` stores a fixed-size pointer on the stack while placing the next node on the heap, breaking the infinite-size cycle."
+            }
+          ]
+        },
+        {
+          "id": "les-concurrency-async",
+          "order_index": 1,
+          "title": "Fearless Concurrency & Async/Await",
+          "estimated_minutes": 7,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "p2-s1",
+              "title": "Threads, Channels, `Arc<Mutex<T>>` & Futures",
+              "body_markdown": "The same type system prevents data races across threads via the `Send` and `Sync` marker traits:\n- **Message passing:** `mpsc::channel()`.\n- **Shared state:** `Arc<Mutex<T>>` (atomic refcount + mutual exclusion).\n- **Async Rust (Ch. 17):** `async fn` returns a lazy `Future` that only runs when `.await`ed on an executor (like Tokio or `trpl`).",
+              "visual_preview": "let handle = thread::spawn(move || {\n    println!(\"from thread: {v:?}\");\n});",
+              "key_takeaway": "Use `move` closures with `thread::spawn` so spawned threads own the values they capture."
+            },
+            {
+              "type": "order_blocks",
+              "id": "p2-s2",
+              "prompt": "Order the steps to safely send a message from a spawned thread.",
+              "blocks": [
+                { "id": "b_chan", "text": "let (tx, rx) = mpsc::channel();" },
+                { "id": "b_spwn", "text": "thread::spawn(move || {" },
+                { "id": "b_send", "text": "    tx.send(String::from(\"hi\")).unwrap(); });" },
+                { "id": "b_recv", "text": "let received = rx.recv().unwrap();" }
+              ],
+              "correct_order": ["b_chan", "b_spwn", "b_send", "b_recv"],
+              "hint": "Create the channel first, move `tx` into the thread, send the value, then receive on `rx`.",
+              "explanation": "`tx.send` transfers ownership of the `String` across the channel so both threads never mutate it simultaneously."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "p2-s3",
+              "prompt": "What happens if you call an `async fn` without calling `.await` or passing it to a runtime?",
+              "code_snippet": "async fn fetch() -> String { ... }\nlet f = fetch();",
+              "options": [
+                "It blocks the current thread immediately",
+                "It spawns a new OS thread in the background",
+                "Nothing executes yet — Rust futures are lazy until polled",
+                "It panics at runtime"
+              ],
+              "correct_index": 2,
+              "hint": "Futures behave much like iterators in Rust.",
+              "explanation": "Calling an `async fn` returns a `Future` value; an async runtime must poll it (via `.await` or `spawn`) to make progress."
+            }
+          ]
+        },
+        {
+          "id": "les-dyn-unsafe-macros",
+          "order_index": 2,
+          "title": "Trait Objects, Unsafe Rust & Macros",
+          "estimated_minutes": 6,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "p3-s1",
+              "title": "Dynamic Dispatch, `unsafe` & Metaprogramming",
+              "body_markdown": "- **Trait objects (`Box<dyn Draw>`):** enable heterogeneous collections via runtime **dynamic dispatch** (Ch. 18).\n- **`unsafe` (Ch. 20.1):** unlocks 5 superpowers (dereferencing raw pointers, calling `unsafe fn`/FFI, mutable statics, unsafe traits, unions) **without** turning off the borrow checker!\n- **Macros (Ch. 20.5):** declarative (`macro_rules!`) and procedural macros generate Rust code at compile time.",
+              "visual_preview": "pub struct Screen { pub components: Vec<Box<dyn Draw>> }",
+              "key_takeaway": "Keep `unsafe` blocks as small as possible and wrap them in safe abstractions with documented invariants."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "p3-s2",
+              "prompt": "Store heterogeneous drawable UI widgets in a single `Vec` using dynamic dispatch.",
+              "template_segments": ["pub components: Vec<Box<", " Draw>>"],
+              "blanks": [{ "id": "kw", "answer": "dyn" }],
+              "word_bank": ["dyn", "impl", "ref", "static"],
+              "hint": "Keyword denoting a dynamically dispatched trait object.",
+              "explanation": "`Box<dyn Draw>` erases the concrete type behind a fat pointer (data pointer + vtable) so different types coexist in one `Vec`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "p3-s3",
+              "prompt": "Does entering an `unsafe { ... }` block disable Rust's borrow checker?",
+              "code_snippet": "unsafe {\n    // What checks remain active?\n}",
+              "options": [
+                "Yes, all Rust safety checks are disabled",
+                "No — the borrow checker and type checks stay active; only 5 specific extra operations are allowed",
+                "Only when calling C functions via FFI",
+                "Yes, but only in release builds"
+              ],
+              "correct_index": 1,
+              "hint": "Remember the 5 unsafe superpowers from Chapter 20.",
+              "explanation": "`unsafe` keeps borrow checking and type checking enabled; it strictly unlocks dereferencing raw pointers, calling unsafe functions, accessing mutable statics, implementing unsafe traits, and reading union fields."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "p3-s4",
+              "template_id": "tpl-rust-bigo",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "drill_templates": [
+    {
+      "id": "tpl-rust-bool",
+      "title": "Rust Match Guard Logic",
+      "family": "boolean_eval",
+      "difficulty": "beginner",
+      "topic": "rust_patterns",
+      "config": { "topic": "rust_patterns", "max_depth": 2 }
+    },
+    {
+      "id": "tpl-rust-bits",
+      "title": "Rust Integer & Bit Drills",
+      "family": "binary_conversion",
+      "difficulty": "beginner",
+      "topic": "rust_types",
+      "config": { "topic": "rust_types", "max_bits": 8 }
+    },
+    {
+      "id": "tpl-rust-trace",
+      "title": "Rust Loop & Iterator Trace",
+      "family": "trace_output",
+      "difficulty": "beginner",
+      "topic": "rust_iterators",
+      "config": { "topic": "rust_iterators", "max_iters": 5 }
+    },
+    {
+      "id": "tpl-rust-bigo",
+      "title": "Rust Collection & Algorithm Big-O",
+      "family": "complexity_bigo",
+      "difficulty": "beginner",
+      "topic": "rust_algorithms",
+      "config": { "topic": "rust_algorithms", "include_recursion": true }
+    }
+  ]
+}
