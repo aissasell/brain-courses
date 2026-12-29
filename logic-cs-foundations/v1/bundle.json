@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "manifest": {
+    "id": "logic-cs-foundations",
+    "title": "Logic & CS Foundations",
+    "subtitle": "Master boolean circuits, binary math, and core algorithms through interactive labs.",
+    "category": "Computer Science",
+    "difficulty": "Beginner",
+    "version": 1,
+    "module_count": 3,
+    "lesson_count": 9,
+    "estimated_minutes": 45,
+    "storage_path": "courses/logic-cs-foundations/v1/bundle.json",
+    "bundle_sha256": "",
+    "accent_hex": "#6366F1"
+  },
+  "modules": [
+    {
+      "id": "mod-boolean-logic",
+      "order_index": 0,
+      "title": "Boolean Logic & Gates",
+      "description": "Build intuition for true/false signals, logic gates, and circuit simplification.",
+      "lessons": [
+        {
+          "id": "les-truth-inversion",
+          "order_index": 0,
+          "title": "Truth & Inversion",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "b1-s1",
+              "title": "Everything Starts With Two States",
+              "body_markdown": "Modern computers represent every decision, pixel, and message as combinations of just two states: **1 (True / High)** and **0 (False / Low)**.\n\nThe simplest transformation is the **NOT** gate (inverter): it flips `1` into `0` and `0` into `1`.",
+              "visual_preview": "INPUT(1) ──[ NOT ]──▶ OUTPUT(0)",
+              "key_takeaway": "NOT(1) = 0 and NOT(0) = 1. Two NOT gates in a row cancel out!"
+            },
+            {
+              "type": "multiple_choice",
+              "id": "b1-s2",
+              "prompt": "What is the output of NOT(NOT(1))?",
+              "code_snippet": "x = 1\nout = NOT(NOT(x))",
+              "options": ["0", "1", "Undefined", "Depends on clock speed"],
+              "correct_index": 1,
+              "hint": "Apply the inner NOT first, then flip the result again.",
+              "explanation": "NOT(1) = 0, and NOT(0) = 1. Double negation always returns the original truth value."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "b1-s3",
+              "prompt": "Flip the input switch so the inverter's output turns ON (1).",
+              "diagram": {
+                "kind": "logic_circuit",
+                "nodes": [
+                  { "id": "in_a", "gate_type": "input", "label": "A", "x": 0.16, "y": 0.5, "initial_value": true },
+                  { "id": "g_not", "gate_type": "not", "label": "NOT", "x": 0.5, "y": 0.5 },
+                  { "id": "out", "gate_type": "output", "label": "OUT", "x": 0.84, "y": 0.5 }
+                ],
+                "wires": [
+                  { "from": "in_a", "to": "g_not" },
+                  { "from": "g_not", "to": "out" }
+                ],
+                "mutable_input_ids": ["in_a"],
+                "mutable_gate_ids": [],
+                "allowed_gate_types": [],
+                "target_outputs": [{ "node_id": "out", "expected": true }]
+              },
+              "goal_description": "Make OUT light up (1).",
+              "hint": "Tap input A to toggle it to 0.",
+              "explanation": "A NOT gate outputs 1 only when its input is 0."
+            }
+          ]
+        },
+        {
+          "id": "les-and-or-xor",
+          "order_index": 1,
+          "title": "AND, OR & XOR Circuits",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "b2-s1",
+              "title": "Combining Signals",
+              "body_markdown": "Multi-input gates combine boolean signals:\n- **AND**: outputs `1` only if **both** inputs are `1`.\n- **OR**: outputs `1` if **at least one** input is `1`.\n- **XOR** (exclusive OR): outputs `1` if the inputs are **different**.",
+              "visual_preview": "A=1, B=1 → AND=1 | OR=1 | XOR=0",
+              "key_takeaway": "XOR is the foundation of binary addition and lightweight encryption."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "b2-s2",
+              "prompt": "A is ON and B is OFF, and we need OUT = 1. Toggle the gate type OR inputs to satisfy the circuit.",
+              "diagram": {
+                "kind": "logic_circuit",
+                "nodes": [
+                  { "id": "a", "gate_type": "input", "label": "A", "x": 0.14, "y": 0.28, "initial_value": true },
+                  { "id": "b", "gate_type": "input", "label": "B", "x": 0.14, "y": 0.72, "initial_value": false },
+                  { "id": "g1", "gate_type": "and", "label": "G1", "x": 0.5, "y": 0.5 },
+                  { "id": "out", "gate_type": "output", "label": "OUT", "x": 0.86, "y": 0.5 }
+                ],
+                "wires": [
+                  { "from": "a", "to": "g1" },
+                  { "from": "b", "to": "g1" },
+                  { "from": "g1", "to": "out" }
+                ],
+                "mutable_input_ids": ["b"],
+                "mutable_gate_ids": ["g1"],
+                "allowed_gate_types": ["and", "or", "xor", "nand"],
+                "target_outputs": [{ "node_id": "out", "expected": true }]
+              },
+              "goal_description": "Turn OUT ON (1).",
+              "hint": "Either switch G1 to OR/XOR/NAND, or turn B ON.",
+              "explanation": "With A=1 and B=0, OR, XOR, and NAND all output 1; AND requires both inputs to be 1."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "b2-s3",
+              "prompt": "Which gate outputs 1 ONLY when A and B differ?",
+              "code_snippet": "0,0 -> 0\n0,1 -> 1\n1,0 -> 1\n1,1 -> 0",
+              "options": ["AND", "OR", "XOR", "NAND"],
+              "correct_index": 2,
+              "hint": "Think 'exclusive OR' — one or the other, not both.",
+              "explanation": "XOR outputs 1 when the two inputs are unequal."
+            }
+          ]
+        },
+        {
+          "id": "les-demorgan-puzzles",
+          "order_index": 2,
+          "title": "De Morgan & Logic Puzzles",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "fill_in_blank",
+              "id": "b3-s1",
+              "prompt": "Complete De Morgan's first law.",
+              "template_segments": ["NOT(A AND B)  ≡  (NOT A) ", " (NOT B)"],
+              "blanks": [{ "id": "op", "answer": "OR" }],
+              "word_bank": ["AND", "OR", "XOR", "NOR"],
+              "hint": "Break the bar, flip the sign: AND becomes...",
+              "explanation": "De Morgan's Law states that negating an AND turns it into an OR of the negated inputs."
+            },
+            {
+              "type": "order_blocks",
+              "id": "b3-s2",
+              "prompt": "Order the steps to evaluate NOT(A OR B) when A = 0 and B = 1.",
+              "blocks": [
+                { "id": "step_subst", "text": "Substitute A = 0, B = 1 into (A OR B)" },
+                { "id": "step_or", "text": "Compute 0 OR 1 = 1" },
+                { "id": "step_not", "text": "Apply outer NOT: NOT(1) = 0" }
+              ],
+              "correct_order": ["step_subst", "step_or", "step_not"],
+              "hint": "Work from inside the parentheses outward.",
+              "explanation": "Evaluating inside-out gives 0 OR 1 = 1, then NOT(1) = 0."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "b3-s3",
+              "template_id": "tpl-boolean-eval",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-binary-bits",
+      "order_index": 1,
+      "title": "Binary & Bits",
+      "description": "See numbers the way CPUs do: place values, hex notation, bitwise masks, and shifts.",
+      "lessons": [
+        {
+          "id": "les-counting-base2",
+          "order_index": 0,
+          "title": "Counting in Base-2",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "n1-s1",
+              "title": "Powers of Two",
+              "body_markdown": "In base-10, digit positions represent `1, 10, 100`. In **binary (base-2)**, each bit position doubles: **`8 | 4 | 2 | 1`**.\n\nTo read `1011₂`, add the active columns: `8 + 0 + 2 + 1 = 11`.",
+              "visual_preview": "8(1) + 4(0) + 2(1) + 1(1) = 11",
+              "key_takeaway": "Every bit you add to the left doubles the maximum number you can represent."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "n1-s2",
+              "prompt": "Toggle the 4-bit register to represent the decimal number 13.",
+              "diagram": {
+                "kind": "binary_bit_lab",
+                "bit_width": 4,
+                "initial_bits": [false, false, false, false],
+                "signed": false,
+                "goal": { "type": "match_decimal", "target": 13 }
+              },
+              "goal_description": "Set bits so decimal = 13.",
+              "hint": "13 = 8 + 4 + 1.",
+              "explanation": "1101₂ equals 8 + 4 + 0 + 1 = 13."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "n1-s3",
+              "prompt": "What is the largest unsigned integer a 4-bit value can store?",
+              "code_snippet": "1111₂ = ?",
+              "options": ["8", "15", "16", "31"],
+              "correct_index": 1,
+              "hint": "Add 8 + 4 + 2 + 1 (or compute 2⁴ − 1).",
+              "explanation": "There are 16 states (0 through 15), so the maximum value is 15."
+            }
+          ]
+        },
+        {
+          "id": "les-hex-bitwise",
+          "order_index": 1,
+          "title": "Hex & Bitwise Masks",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "n2-s1",
+              "title": "Hexadecimal Shortcuts",
+              "body_markdown": "Long binary strings are hard to scan. **Hexadecimal (base-16)** packs **4 bits into 1 character** (`0–9`, `A=10` … `F=15`).\n\nSo `1010₂ = 10 = 0xA` and `1111 0000₂ = 0xF0`.",
+              "visual_preview": "1010 → 0xA  |  1111 → 0xF",
+              "key_takeaway": "One hex digit = one 4-bit nibble. Two hex digits = one byte (8 bits)."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "n2-s2",
+              "prompt": "Build the byte value 0x2A in the 8-bit register.",
+              "diagram": {
+                "kind": "binary_bit_lab",
+                "bit_width": 8,
+                "initial_bits": [false, false, false, false, false, false, false, false],
+                "signed": false,
+                "goal": { "type": "match_hex", "target_hex": "0x2A" }
+              },
+              "goal_description": "Match hex 0x2A.",
+              "hint": "High nibble = 2 (0010), low nibble = A = 10 (1010).",
+              "explanation": "0x2A = 0010 1010₂ = 32 + 8 + 2 = 42."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "n2-s3",
+              "prompt": "Complete the bitwise mask rule.",
+              "template_segments": ["To force the lowest bit of x to 0, compute x ", " 0xFE."],
+              "blanks": [{ "id": "mask_op", "answer": "AND" }],
+              "word_bank": ["AND", "OR", "XOR", "SHL"],
+              "hint": "Which operator clears any bit where the mask is 0?",
+              "explanation": "Bitwise AND with 0 clears a bit, while AND with 1 preserves it."
+            }
+          ]
+        },
+        {
+          "id": "les-signed-shifts",
+          "order_index": 2,
+          "title": "Signed Numbers & Shifts",
+          "estimated_minutes": 5,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "n3-s1",
+              "title": "Two's Complement & Bit Shifts",
+              "body_markdown": "In **two's complement**, the leftmost bit has a **negative** weight (`-8` in 4-bit signed mode, `-128` in 8-bit).\n\nShifting bits left by 1 (`<< 1`) multiplies by **2**; shifting right (`>> 1`) divides by **2** (floor).",
+              "visual_preview": "0011 (3) << 1  =  0110 (6)",
+              "key_takeaway": "Two's complement lets CPUs reuse the exact same adder hardware for negative numbers."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "n3-s2",
+              "prompt": "Using 4-bit signed two's complement, encode the number −3.",
+              "diagram": {
+                "kind": "binary_bit_lab",
+                "bit_width": 4,
+                "initial_bits": [false, false, false, false],
+                "signed": true,
+                "goal": { "type": "match_decimal", "target": -3 }
+              },
+              "goal_description": "Set signed decimal = -3.",
+              "hint": "Weights are -8, 4, 2, 1. Try -8 + 4 + 1.",
+              "explanation": "1101₂ in 4-bit signed mode = -8 + 4 + 0 + 1 = -3."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "n3-s3",
+              "template_id": "tpl-binary-conv",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-algorithms",
+      "order_index": 2,
+      "title": "Algorithms & Efficiency",
+      "description": "Trace classic search and sort algorithms visually and reason about Big-O growth.",
+      "lessons": [
+        {
+          "id": "les-binary-search",
+          "order_index": 0,
+          "title": "Linear vs. Binary Search",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "a1-s1",
+              "title": "Halving the Problem",
+              "body_markdown": "**Linear search** checks elements one by one — up to `N` checks.\n\nOn a **sorted** array, **Binary Search** jumps straight to the midpoint `mid = (low + high) / 2` and throws away **half** the remaining list every step.",
+              "visual_preview": "1,000,000 items → max 20 checks!",
+              "key_takeaway": "Binary search requires sorted input and runs in O(log n) time."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "a1-s2",
+              "prompt": "Step through Binary Search for target 23 and answer the checkpoint.",
+              "diagram": {
+                "kind": "algorithm_stepper",
+                "algorithm": "binary_search",
+                "initial_array": [2, 5, 8, 12, 16, 23, 38],
+                "target": 23,
+                "checkpoints": [
+                  {
+                    "step_index": 0,
+                    "prompt": "What is the first midpoint index (low=0, high=6)?",
+                    "kind": "mid_index",
+                    "expected_value": "3"
+                  }
+                ]
+              },
+              "goal_description": "Predict the first midpoint index.",
+              "hint": "Compute (0 + 6) / 2.",
+              "explanation": "Index 3 holds value 12, which is less than 23, so the search continues on indices 4..6."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "a1-s3",
+              "prompt": "At most how many comparisons does Binary Search need on 1,024 sorted elements?",
+              "code_snippet": "2^10 = 1024",
+              "options": ["10", "11", "512", "1024"],
+              "correct_index": 1,
+              "hint": "Log₂(1024) = 10, plus 1 check when low == high.",
+              "explanation": "Each step halves the interval, so ⌊log₂(1024)⌋ + 1 = 11 comparisons worst-case."
+            }
+          ]
+        },
+        {
+          "id": "les-sorting-steps",
+          "order_index": 1,
+          "title": "Sorting Step-by-Step",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "order_blocks",
+              "id": "a2-s1",
+              "prompt": "Arrange the core logic of one Bubble Sort comparison pass.",
+              "blocks": [
+                { "id": "b_loop", "text": "for j in 0..(n - i - 1):" },
+                { "id": "b_cmp", "text": "  if arr[j] > arr[j + 1]:" },
+                { "id": "b_swap", "text": "    swap(arr[j], arr[j + 1])" },
+                { "id": "b_flag", "text": "    swapped = true" }
+              ],
+              "correct_order": ["b_loop", "b_cmp", "b_swap", "b_flag"],
+              "hint": "Start with the loop header, then the condition, then the swap and flag.",
+              "explanation": "Bubble Sort repeatedly compares neighbors and swaps them when out of order."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "a2-s2",
+              "prompt": "Explore Bubble Sort on [5, 1, 4, 2] and verify the first swap pair.",
+              "diagram": {
+                "kind": "algorithm_stepper",
+                "algorithm": "bubble_sort",
+                "initial_array": [5, 1, 4, 2],
+                "target": null,
+                "checkpoints": [
+                  {
+                    "step_index": 1,
+                    "prompt": "After the very first swap, which value moves to index 0?",
+                    "kind": "next_value",
+                    "expected_value": "1"
+                  }
+                ]
+              },
+              "goal_description": "Identify the value moved to index 0.",
+              "hint": "Compare 5 and 1 at the start of the array.",
+              "explanation": "Since 5 > 1, they swap immediately, placing 1 at index 0."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "a2-s3",
+              "template_id": "tpl-trace-output",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        },
+        {
+          "id": "les-bigo-intuition",
+          "order_index": 2,
+          "title": "Big-O Intuition",
+          "estimated_minutes": 5,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "a3-s1",
+              "title": "Measuring Growth, Not Seconds",
+              "body_markdown": "**Big-O notation** describes how runtime grows as input size `n` increases:\n- `O(1)` Constant — array lookup\n- `O(log n)` Logarithmic — binary search\n- `O(n)` Linear — single loop\n- `O(n log n)` Linearithmic — merge sort\n- `O(n²)` Quadratic — nested loops",
+              "visual_preview": "O(1) < O(log n) < O(n) < O(n log n) < O(n²)",
+              "key_takeaway": "We drop constant factors and lower-order terms because growth rate dominates at scale."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "a3-s2",
+              "prompt": "Simplify the runtime expression to Big-O.",
+              "template_segments": ["3n² + 12n + 50  simplifies to  ", "."],
+              "blanks": [{ "id": "bigo", "answer": "O(n²)" }],
+              "word_bank": ["O(n)", "O(n log n)", "O(n²)", "O(1)"],
+              "hint": "Keep only the fastest-growing term without its coefficient.",
+              "explanation": "As n becomes large, n² dwarfs 12n and 50, so the complexity is O(n²)."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "a3-s3",
+              "template_id": "tpl-complexity-bigo",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "drill_templates": [
+    {
+      "id": "tpl-boolean-eval",
+      "title": "Boolean Expression Lab",
+      "family": "boolean_eval",
+      "difficulty": "beginner",
+      "topic": "boolean_logic",
+      "config": { "topic": "boolean_logic", "max_depth": 2 }
+    },
+    {
+      "id": "tpl-binary-conv",
+      "title": "Binary & Bitwise Practice",
+      "family": "binary_conversion",
+      "difficulty": "beginner",
+      "topic": "bitwise",
+      "config": { "topic": "bitwise", "max_bits": 8 }
+    },
+    {
+      "id": "tpl-complexity-bigo",
+      "title": "Big-O Speed Quiz",
+      "family": "complexity_bigo",
+      "difficulty": "beginner",
+      "topic": "algorithms",
+      "config": { "topic": "algorithms", "include_recursion": true }
+    },
+    {
+      "id": "tpl-trace-output",
+      "title": "Loop Trace Sprint",
+      "family": "trace_output",
+      "difficulty": "beginner",
+      "topic": "algorithms",
+      "config": { "topic": "algorithms", "max_iters": 5 }
+    }
+  ]
+}
