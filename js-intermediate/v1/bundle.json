@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "manifest": {
+    "id": "js-intermediate",
+    "title": "Modern JavaScript Deep Dive",
+    "subtitle": "Master closures, prototypes, classes, ES modules, Promises, async/await, and event delegation (adapted from javascript.info).",
+    "category": "JavaScript",
+    "difficulty": "Intermediate",
+    "version": 1,
+    "module_count": 3,
+    "lesson_count": 9,
+    "estimated_minutes": 55,
+    "storage_path": "js-intermediate/v1/bundle.json",
+    "bundle_sha256": "",
+    "accent_hex": "#94E2D5"
+  },
+  "modules": [
+    {
+      "id": "mod-jsi-functions",
+      "order_index": 0,
+      "title": "Functions, Scope & Closures",
+      "description": "Think in lexical environments, recursion, rest/spread parameters, and explicit `this` binding.",
+      "lessons": [
+        {
+          "id": "jsi-recursion-rest",
+          "order_index": 0,
+          "title": "Recursion, Stack & Rest Parameters",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji1-s1",
+              "title": "Execution Contexts & Rest Parameters",
+              "body_markdown": "Each recursive call pushes a frame onto the **call stack** until hitting a **base case**. Too much depth causes a stack overflow (`RangeError`).\n\n**Rest parameters (`...args`)** collect remaining arguments into a real `Array` (always placed last in the parameter list).",
+              "visual_preview": "function sum(...nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}",
+              "key_takeaway": "Use `...rest` inside parameters to gather arguments, and `...spread` in calls/literals to expand iterables."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ji1-s2",
+              "prompt": "Collect all passed numbers into an array parameter named `nums`.",
+              "template_segments": ["function sumAll(", "nums) { return nums.length; }"],
+              "blanks": [{ "id": "rest", "answer": "..." }],
+              "word_bank": ["...", "*", "&", "[]"],
+              "hint": "Three dots before the parameter name.",
+              "explanation": "`...nums` gathers all remaining arguments into a standard JavaScript array."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji1-s3",
+              "prompt": "Where must a rest parameter (`...rest`) appear in a function's parameter list?",
+              "code_snippet": "function f(a, ...rest) {} // valid?",
+              "options": [
+                "First parameter only",
+                "Last parameter only",
+                "Anywhere in the list",
+                "Only in arrow functions"
+              ],
+              "correct_index": 1,
+              "hint": "It gathers *all remaining* arguments.",
+              "explanation": "JS requires the rest parameter to be the final parameter; placing anything after it is a `SyntaxError`."
+            }
+          ]
+        },
+        {
+          "id": "jsi-closures-lexical",
+          "order_index": 1,
+          "title": "Closures & Lexical Environment",
+          "estimated_minutes": 6,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji2-s1",
+              "title": "Functions Remember Where They Were Born",
+              "body_markdown": "A **closure** is a function bundled together with its **outer lexical environment**. Even after the outer function returns, the inner function retains live access to those variables.\n\nEach call to the outer factory creates an **independent** lexical environment.",
+              "visual_preview": "function makeCounter() {\n  let n = 0;\n  return () => ++n;\n}",
+              "key_takeaway": "Because `let` is block-scoped, `for (let i = 0; i < 3; i++)` creates a fresh `i` per loop iteration — solving the classic `var` closure bug."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji2-s2",
+              "prompt": "What does `c1(); c1(); const c2 = makeCounter(); console.log(c2());` print?",
+              "code_snippet": "function makeCounter() { let n = 0; return () => ++n; }\nconst c1 = makeCounter();\nc1(); c1();\nconst c2 = makeCounter();\nconsole.log(c2());",
+              "options": ["3", "2", "1", "0"],
+              "correct_index": 2,
+              "hint": "Each call to `makeCounter()` allocates its own separate `n`.",
+              "explanation": "`c1` and `c2` close over distinct lexical environments, so `c2()` starts fresh and returns `1`."
+            },
+            {
+              "type": "order_blocks",
+              "id": "ji2-s3",
+              "prompt": "Order the lines to build a memoizing wrapper using a closure.",
+              "blocks": [
+                { "id": "b_sig", "text": "function memoize(fn) {" },
+                { "id": "b_cache", "text": "  const cache = new Map();" },
+                { "id": "b_ret", "text": "  return (x) => {" },
+                { "id": "b_body", "text": "    if (!cache.has(x)) cache.set(x, fn(x)); return cache.get(x); } }" }
+              ],
+              "correct_order": ["b_sig", "b_cache", "b_ret", "b_body"],
+              "hint": "Declare `cache` in the outer function so every call to the returned wrapper shares it.",
+              "explanation": "The returned function closes over `cache`, preserving computed results across calls."
+            }
+          ]
+        },
+        {
+          "id": "jsi-call-apply-bind",
+          "order_index": 2,
+          "title": "Decorators, `call`, `apply` & `bind`",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji3-s1",
+              "title": "Controlling `this` Explicitly",
+              "body_markdown": "When passing an object method as a callback (`setTimeout(user.sayHi, 100)`), `this` is lost!\n- **`fn.call(ctx, a, b)`** invokes immediately with explicit `this`.\n- **`fn.apply(ctx, [a, b])`** invokes with an array of args.\n- **`fn.bind(ctx)`** returns a new function with `this` permanently bound.",
+              "visual_preview": "const bound = user.sayHi.bind(user);\nsetTimeout(bound, 100);",
+              "key_takeaway": "Arrow functions have NO own `this` or `arguments` — they lexically inherit both from their enclosing scope."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ji3-s2",
+              "prompt": "Create a new function with `this` permanently fixed to `user`.",
+              "template_segments": ["const say = user.sayHi.", "(user);"],
+              "blanks": [{ "id": "fn", "answer": "bind" }],
+              "word_bank": ["call", "apply", "bind", "lock"],
+              "hint": "Unlike `call` and `apply`, this method does NOT invoke the function immediately.",
+              "explanation": "`bind(user)` returns a wrapped function whose `this` always points to `user`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji3-s3",
+              "prompt": "Why do arrow functions work well inside `array.forEach(...)` inside a class method?",
+              "code_snippet": "this.items.forEach(item => console.log(this.prefix, item));",
+              "options": [
+                "Arrow functions create a new `this` pointing to `array`",
+                "Arrow functions inherit `this` lexically from the outer method",
+                "Arrow functions run synchronously on a worker thread",
+                "`forEach` automatically binds `this` for regular functions too"
+              ],
+              "correct_index": 1,
+              "hint": "Arrow functions have no dynamic `this` binding of their own.",
+              "explanation": "Because arrow functions capture the enclosing `this`, `this.prefix` stays valid inside the callback."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsi-oop",
+      "order_index": 1,
+      "title": "Prototypes, Classes & Modules",
+      "description": "See how JS inheritance actually works under the hood and structure scalable ES module apps.",
+      "lessons": [
+        {
+          "id": "jsi-prototypes",
+          "order_index": 0,
+          "title": "Prototypal Inheritance",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji4-s1",
+              "title": "The Prototype Lookup Chain",
+              "body_markdown": "Every JS object has a hidden `[[Prototype]]` link. Reading a missing property walks up the prototype chain until found or `null` is reached.\n\n**Reading** inherits from the prototype; **writing** creates/updates an own property on the receiver (unless it's a setter!).",
+              "visual_preview": "const rabbit = Object.create(animal);\nObject.getPrototypeOf(rabbit) === animal; // true",
+              "key_takeaway": "Use `Object.create(null)` for dictionary maps that must never collide with `toString` or `__proto__`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji4-s2",
+              "prompt": "What is the best modern way to create an object with a specific prototype?",
+              "code_snippet": "const child = _____(parent);",
+              "options": [
+                "Object.create(parent)",
+                "Object.assign(parent)",
+                "Object.keys(parent)",
+                "new Object(parent)"
+              ],
+              "correct_index": 0,
+              "hint": "Sets `[[Prototype]]` directly without copying properties.",
+              "explanation": "`Object.create(proto)` constructs a new empty object whose prototype is `proto`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ji4-s3",
+              "prompt": "Check whether `key` belongs directly to `obj` rather than its prototype chain.",
+              "template_segments": ["Object.", "(obj, key);"],
+              "blanks": [{ "id": "fn", "answer": "hasOwn" }],
+              "word_bank": ["hasOwn", "keys", "is", "freeze"],
+              "hint": "ES2022 static replacement for `obj.hasOwnProperty(key)`.",
+              "explanation": "`Object.hasOwn(obj, key)` safely checks own properties even on `Object.create(null)` objects."
+            }
+          ]
+        },
+        {
+          "id": "jsi-classes",
+          "order_index": 1,
+          "title": "Classes, Inheritance & Private Fields",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji5-s1",
+              "title": "Syntactic Sugar Over Prototypes — Plus `#private`",
+              "body_markdown": "ES6 `class` syntax defines constructor functions and prototype methods cleanly, supports `extends`/`super`, and enforces real encapsulation with **`#privateField`** syntax checked by the engine itself.",
+              "visual_preview": "class Counter {\n  #count = 0;\n  inc() { return ++this.#count; }\n}",
+              "key_takeaway": "In a derived class constructor, you must call `super(...)` before accessing `this`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ji5-s2",
+              "prompt": "Declare a truly private class field enforced by the JavaScript runtime.",
+              "template_segments": ["class Vault {\n  ", "secret = 42;\n}"],
+              "blanks": [{ "id": "sigil", "answer": "#" }],
+              "word_bank": ["#", "_", "private ", "var "],
+              "hint": "Private fields start with the hash symbol.",
+              "explanation": "`#secret` cannot be read or written from outside `Vault` — accessing it externally is a `SyntaxError`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji5-s3",
+              "prompt": "In a subclass `class Dog extends Animal`, what happens if you access `this.name` before calling `super()`?",
+              "code_snippet": "constructor(name) {\n  this.name = name; // before super()!\n  super();\n}",
+              "options": [
+                "It silently works",
+                "ReferenceError: Must call super constructor before accessing 'this'",
+                "`this.name` is coerced to `null`",
+                "Only fails in TypeScript"
+              ],
+              "correct_index": 1,
+              "hint": "The parent constructor allocates `this` for derived classes.",
+              "explanation": "Derived constructors cannot touch `this` until `super(...)` initializes the instance."
+            }
+          ]
+        },
+        {
+          "id": "jsi-es-modules",
+          "order_index": 2,
+          "title": "ES Modules & Dynamic `import()`",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji6-s1",
+              "title": "Isolated Scope & Code Splitting",
+              "body_markdown": "ES Modules (`export` / `import`) always run in strict mode, have their own module scope, execute once and cache, and are evaluated asynchronously in browsers.\n\n**Dynamic `import(\"./chart.js\")`** returns a **Promise** resolving to the module namespace — enabling lazy loading.",
+              "visual_preview": "const { renderChart } = await import(\"./chart.js\");",
+              "key_takeaway": "Each module can have many named exports and at most one `export default`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji6-s2",
+              "prompt": "What does calling `import(\"./analytics.js\")` return?",
+              "code_snippet": "const mod = import(\"./analytics.js\");",
+              "options": [
+                "The module object synchronously",
+                "A Promise that resolves to the module namespace object",
+                "A JSON string",
+                "A boolean indicating success"
+              ],
+              "correct_index": 1,
+              "hint": "Dynamic imports work asynchronously so bundles load on demand.",
+              "explanation": "`import()` returns a `Promise`, letting apps code-split heavy features and load them only when needed."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ji6-s3",
+              "prompt": "Export `formatDate` as a named export.",
+              "template_segments": ["", " function formatDate(d) { return d.toISOString(); }"],
+              "blanks": [{ "id": "kw", "answer": "export" }],
+              "word_bank": ["export", "public", "module", "share"],
+              "hint": "Standard ES module keyword for exposing bindings.",
+              "explanation": "Named exports are imported elsewhere using `import { formatDate } from \"./date.js\";`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsi-async",
+      "order_index": 2,
+      "title": "Asynchronous JS & DOM Events",
+      "description": "Coordinate concurrency cleanly with Promises, microtasks, `async/await`, and event delegation.",
+      "lessons": [
+        {
+          "id": "jsi-promises",
+          "order_index": 0,
+          "title": "Promises & Combinators",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji7-s1",
+              "title": "Three States & Parallel Combinators",
+              "body_markdown": "A `Promise` starts `pending` and settles **once** as either `fulfilled` or `rejected`.\n- `Promise.all([...])`: fails fast if **any** rejects.\n- `Promise.allSettled([...])`: waits for **all**, reporting `{ status, value/reason }`.\n- `Promise.race([...])`: settles with the **first** settled promise.",
+              "visual_preview": "const results = await Promise.allSettled([reqA, reqB]);",
+              "key_takeaway": "Always handle rejections via `.catch()` or `try/catch` around `await` to avoid unhandled rejection crashes."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji7-s2",
+              "prompt": "You fetch 3 independent APIs and want partial results even if 1 fails. Which combinator fits best?",
+              "code_snippet": "const res = await Promise.____([a, b, c]);",
+              "options": ["all", "allSettled", "race", "resolve"],
+              "correct_index": 1,
+              "hint": "Never short-circuits on the first rejection.",
+              "explanation": "`Promise.allSettled` waits for every promise to finish and returns each outcome (`fulfilled` or `rejected`)."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "ji7-s3",
+              "prompt": "Attach a handler that runs only when a Promise rejects.",
+              "template_segments": ["fetchData().then(render).", "(showError);"],
+              "blanks": [{ "id": "fn", "answer": "catch" }],
+              "word_bank": ["catch", "fail", "error", "finally"],
+              "hint": "Equivalent to `.then(null, showError)`.",
+              "explanation": "`.catch()` catches rejections from the original promise or any preceding `.then()` handler."
+            }
+          ]
+        },
+        {
+          "id": "jsi-async-await",
+          "order_index": 1,
+          "title": "`async/await` & Microtask Queue",
+          "estimated_minutes": 6,
+          "xp_reward": 35,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji8-s1",
+              "title": "Microtasks Beat Macrotasks",
+              "body_markdown": "An `async` function **always** returns a `Promise`. `await` pauses only that function without blocking the event loop.\n\nWhen the call stack clears, the engine drains the **microtask queue** (`.then`, `await` continuations, `queueMicrotask`) **before** running the next macrotask (`setTimeout(..., 0)`).",
+              "visual_preview": "sync -> microtasks (Promise) -> macrotasks (setTimeout)",
+              "key_takeaway": "Run independent async calls concurrently with `Promise.all([a(), b()])` instead of awaiting sequentially."
+            },
+            {
+              "type": "order_blocks",
+              "id": "ji8-s2",
+              "prompt": "Order the console output of sync code, `Promise.resolve().then(...)`, and `setTimeout(..., 0)`.",
+              "blocks": [
+                { "id": "b_start", "text": "console.log(\"1: sync start\")" },
+                { "id": "b_end", "text": "console.log(\"2: sync end\")" },
+                { "id": "b_micro", "text": "Promise.then -> \"3: microtask\"" },
+                { "id": "b_macro", "text": "setTimeout(0) -> \"4: macrotask\"" }
+              ],
+              "correct_order": ["b_start", "b_end", "b_micro", "b_macro"],
+              "hint": "Synchronous code runs first, then the microtask queue, then timers.",
+              "explanation": "Even with a `0ms` delay, `setTimeout` is a macrotask and waits until all queued microtasks finish."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji8-s3",
+              "prompt": "What does `async function f() { return 42; }` actually return?",
+              "code_snippet": "async function f() { return 42; }\nconsole.log(f());",
+              "options": ["42", "Promise { 42 }", "undefined", "[42]"],
+              "correct_index": 1,
+              "hint": "Every `async` function wraps its return value automatically.",
+              "explanation": "Returning a plain value from an `async` function produces a fulfilled `Promise` resolving to that value."
+            }
+          ]
+        },
+        {
+          "id": "jsi-event-delegation",
+          "order_index": 2,
+          "title": "Bubbling, Delegation & Practice Drill",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "ji9-s1",
+              "title": "One Listener for Hundreds of Elements",
+              "body_markdown": "Browser events travel in 3 phases: **capturing** (down), **target**, and **bubbling** (up).\n\n**Event delegation** attaches a single listener to a parent container and uses `event.target.closest(\".item\")` — saving memory and working automatically for dynamically added elements.",
+              "visual_preview": "list.addEventListener(\"click\", (e) => {\n  const row = e.target.closest(\".item\");\n  if (row) handleRow(row);\n});",
+              "key_takeaway": "Call `event.stopPropagation()` sparingly — breaking bubbling can surprise analytics and global menus."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "ji9-s2",
+              "prompt": "Why does `e.target.closest(\"button\")` beat checking `e.target.tagName === \"BUTTON\"` in delegation?",
+              "code_snippet": "<button><svg>...</svg><span>Save</span></button>",
+              "options": [
+                "It runs faster in Chrome only",
+                "Clicks on a child icon or span still walk up to find the enclosing button",
+                "It disables event bubbling automatically",
+                "`e.target` is always `document`"
+              ],
+              "correct_index": 1,
+              "hint": "What is `e.target` when the user taps the `<span>` inside the button?",
+              "explanation": "`closest()` walks up ancestors from the clicked child node, cleanly finding the intended button."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "ji9-s3",
+              "template_id": "tpl-jsi-trace",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "drill_templates": [
+    {
+      "id": "tpl-jsi-trace",
+      "title": "Closure & Loop Trace",
+      "family": "trace_output",
+      "difficulty": "beginner",
+      "topic": "js_closures",
+      "config": { "topic": "js_closures", "max_iters": 5 }
+    },
+    {
+      "id": "tpl-jsi-bool",
+      "title": "Async Guard Conditions",
+      "family": "boolean_eval",
+      "difficulty": "beginner",
+      "topic": "js_async",
+      "config": { "topic": "js_async", "max_depth": 2 }
+    },
+    {
+      "id": "tpl-jsi-bigo",
+      "title": "Algorithmic Scaling",
+      "family": "complexity_bigo",
+      "difficulty": "beginner",
+      "topic": "js_perf",
+      "config": { "topic": "js_perf", "include_recursion": true }
+    }
+  ]
+}

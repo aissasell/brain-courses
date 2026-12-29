@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "manifest": {
+    "id": "js-beginner",
+    "title": "JavaScript Fundamentals",
+    "subtitle": "Learn modern JavaScript from scratch — variables, logic, objects, arrays, debugging, and DOM basics (adapted from javascript.info).",
+    "category": "JavaScript",
+    "difficulty": "Beginner",
+    "version": 1,
+    "module_count": 3,
+    "lesson_count": 9,
+    "estimated_minutes": 45,
+    "storage_path": "js-beginner/v1/bundle.json",
+    "bundle_sha256": "",
+    "accent_hex": "#F9E2AF"
+  },
+  "modules": [
+    {
+      "id": "mod-jsb-syntax",
+      "order_index": 0,
+      "title": "Syntax, Variables & Types",
+      "description": "Write strict, clean JavaScript using `let`/`const`, primitive types, operators, and functions.",
+      "lessons": [
+        {
+          "id": "jsb-strict-vars",
+          "order_index": 0,
+          "title": "Strict Mode, Variables & Types",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb1-s1",
+              "title": "Modern Variables & Dynamic Typing",
+              "body_markdown": "Modern JavaScript uses `\"use strict\"` (enabled automatically in ES modules) to catch silent mistakes.\n\nUse **`const`** by default for bindings that won't be reassigned, and **`let`** when reassignment is needed. Avoid legacy `var`.\n\nJS has 8 types: `number`, `bigint`, `string`, `boolean`, `null`, `undefined`, `symbol`, and `object`.",
+              "visual_preview": "const app = \"Brain\";\nlet score = 0;\nscore += 10;",
+              "key_takeaway": "`typeof null` famously returns `\"object\"` — a historical quirk kept for backwards compatibility."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jb1-s2",
+              "prompt": "Declare a constant binding that cannot be reassigned.",
+              "template_segments": ["", " MAX_HEARTS = 5;"],
+              "blanks": [{ "id": "kw", "answer": "const" }],
+              "word_bank": ["var", "let", "const", "final"],
+              "hint": "Which keyword prevents reassignment of the variable binding?",
+              "explanation": "`const` prevents reassigning the binding itself (though properties of a `const` object can still change)."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb1-s3",
+              "prompt": "What does `typeof null` evaluate to in JavaScript?",
+              "code_snippet": "console.log(typeof null);",
+              "options": ["\"null\"", "\"undefined\"", "\"object\"", "\"boolean\""],
+              "correct_index": 2,
+              "hint": "It's one of JavaScript's most famous legacy quirks.",
+              "explanation": "Due to a bug in the original JS implementation, `typeof null` returns `\"object\"`. Check `value === null` explicitly."
+            }
+          ]
+        },
+        {
+          "id": "jsb-operators-logic",
+          "order_index": 1,
+          "title": "Equality, Truthiness & Logic",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb2-s1",
+              "title": "Strict Equality & Short-Circuiting",
+              "body_markdown": "Always prefer **strict equality (`===`)** over loose equality (`==`), which performs surprising type coercions (`\"\" == false` is `true`!).\n\nUse **nullish coalescing (`??`)** to fall back only on `null` or `undefined` — unlike `||`, it preserves `0`, `\"\"`, and `false`.",
+              "visual_preview": "0 || 10  // 10 (0 is falsy!)\n0 ?? 10  // 0  (0 is not nullish)",
+              "key_takeaway": "`&&` returns the first falsy value (or the last); `||` returns the first truthy value (or the last)."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "jb2-s2",
+              "prompt": "Model the JS guard `isSignedIn && !isBanned` (`A && !B`). Toggle inputs so access is granted (`OUT = 1`).",
+              "diagram": {
+                "kind": "logic_circuit",
+                "nodes": [
+                  { "id": "a", "gate_type": "input", "label": "A", "x": 0.14, "y": 0.28, "initial_value": false },
+                  { "id": "b", "gate_type": "input", "label": "B", "x": 0.14, "y": 0.72, "initial_value": true },
+                  { "id": "inv", "gate_type": "not", "label": "NOT", "x": 0.36, "y": 0.72 },
+                  { "id": "g_and", "gate_type": "and", "label": "AND", "x": 0.62, "y": 0.5 },
+                  { "id": "out", "gate_type": "output", "label": "OUT", "x": 0.86, "y": 0.5 }
+                ],
+                "wires": [
+                  { "from": "a", "to": "g_and" },
+                  { "from": "b", "to": "inv" },
+                  { "from": "inv", "to": "g_and" },
+                  { "from": "g_and", "to": "out" }
+                ],
+                "mutable_input_ids": ["a", "b"],
+                "mutable_gate_ids": [],
+                "allowed_gate_types": [],
+                "target_outputs": [{ "node_id": "out", "expected": true }]
+              },
+              "goal_description": "Set inputs so OUT = 1 (access granted).",
+              "hint": "Set A (isSignedIn) = 1 and B (isBanned) = 0.",
+              "explanation": "`A && !B` evaluates to `true` only when `A` is truthy and `B` is falsy."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb2-s3",
+              "prompt": "What does `0 ?? \"default\"` return?",
+              "code_snippet": "const count = 0;\nconsole.log(count ?? \"default\");",
+              "options": ["\"default\"", "0", "false", "null"],
+              "correct_index": 1,
+              "hint": "`??` only treats `null` and `undefined` as missing.",
+              "explanation": "Because `0` is neither `null` nor `undefined`, the nullish coalescing operator `??` returns `0`."
+            }
+          ]
+        },
+        {
+          "id": "jsb-control-functions",
+          "order_index": 2,
+          "title": "Loops & Arrow Functions",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb3-s1",
+              "title": "Declarations, Expressions & Arrows",
+              "body_markdown": "Function **declarations** (`function greet() {}`) are hoisted so you can call them before their definition.\n\n**Arrow functions** (`const add = (a, b) => a + b;`) offer concise syntax with an implicit return when written without curly braces.",
+              "visual_preview": "const double = n => n * 2;\nfor (const item of [1, 2, 3]) console.log(double(item));",
+              "key_takeaway": "If an arrow function returns an object literal implicitly, wrap it in parentheses: `() => ({ ok: true })`."
+            },
+            {
+              "type": "order_blocks",
+              "id": "jb3-s2",
+              "prompt": "Order the lines to sum positive numbers in an array using `for...of`.",
+              "blocks": [
+                { "id": "b_init", "text": "let total = 0;" },
+                { "id": "b_loop", "text": "for (const n of nums) {" },
+                { "id": "b_cond", "text": "  if (n > 0) total += n;" },
+                { "id": "b_ret", "text": "} return total;" }
+              ],
+              "correct_order": ["b_init", "b_loop", "b_cond", "b_ret"],
+              "hint": "Initialize accumulator, iterate values, conditionally add, then return.",
+              "explanation": "`for...of` iterates directly over iterable values like array elements."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb3-s3",
+              "prompt": "What does `const make = () => { a: 1 }; make();` return?",
+              "code_snippet": "const make = () => { a: 1 };\nconsole.log(make());",
+              "options": ["{ a: 1 }", "undefined", "1", "null"],
+              "correct_index": 1,
+              "hint": "Curly braces after `=>` start a function body, not an object literal.",
+              "explanation": "JS parses `{ a: 1 }` as a block containing label `a:` and statement `1;`, returning `undefined`. Wrap in `({ a: 1 })` to return an object."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsb-objects",
+      "order_index": 1,
+      "title": "Objects & Modern Data Structures",
+      "description": "Work confidently with objects, `this`, optional chaining, arrays, destructuring, and JSON.",
+      "lessons": [
+        {
+          "id": "jsb-objects-this",
+          "order_index": 0,
+          "title": "Objects, References & Optional Chaining",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb4-s1",
+              "title": "Copied by Reference & Safe Access",
+              "body_markdown": "Objects are stored and copied **by reference**. Assigning `const b = a;` makes both variables point to the exact same object in memory.\n\n**Optional chaining (`?.`)** short-circuits to `undefined` instead of throwing a `TypeError` when an intermediate property is `null` or `undefined`.",
+              "visual_preview": "const city = user?.address?.city ?? \"Unknown\";",
+              "key_takeaway": "Use `structuredClone(obj)` for a deep copy when you need an independent object graph."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jb4-s2",
+              "prompt": "Safely read `profile.avatar` when `profile` might be `null` or `undefined`.",
+              "template_segments": ["const pic = user.profile", ".avatar;"],
+              "blanks": [{ "id": "op", "answer": "?." }],
+              "word_bank": ["?.", "??", "!", "::"],
+              "hint": "Optional chaining stops evaluation if the left side is nullish.",
+              "explanation": "`?.` returns `undefined` instead of throwing `Cannot read properties of undefined`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb4-s3",
+              "prompt": "What is logged by this reference assignment?",
+              "code_snippet": "const a = { score: 1 };\nconst b = a;\nb.score = 42;\nconsole.log(a.score);",
+              "options": ["1", "42", "undefined", "TypeError"],
+              "correct_index": 1,
+              "hint": "Objects are assigned by reference, not value.",
+              "explanation": "Both `a` and `b` reference the same object on the heap, so mutating `b.score` changes `a.score` too."
+            }
+          ]
+        },
+        {
+          "id": "jsb-arrays-methods",
+          "order_index": 1,
+          "title": "Arrays & Everyday Methods",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb5-s1",
+              "title": "Transform Without Mutating",
+              "body_markdown": "Modern JS favors non-mutating array helpers:\n- `.map(fn)` transforms every item into a new array.\n- `.filter(fn)` keeps items matching a predicate.\n- `.reduce(fn, init)` folds an array into a single value.\n\n**Watch out:** `arr.sort()` mutates in place and sorts **as strings** by default (`[10, 2].sort()` gives `[10, 2]`). Pass `(a, b) => a - b` for numeric sorting!",
+              "visual_preview": "[10, 2, 30].sort((a, b) => a - b); // [2, 10, 30]",
+              "key_takeaway": "ES2023 adds `.toSorted()`, `.toReversed()`, and `.with()` when you want immutable copies."
+            },
+            {
+              "type": "interactive_diagram",
+              "id": "jb5-s2",
+              "prompt": "Step through Bubble Sort on `[5, 1, 4, 2]` to see how numeric comparator swaps order elements.",
+              "diagram": {
+                "kind": "algorithm_stepper",
+                "algorithm": "bubble_sort",
+                "initial_array": [5, 1, 4, 2],
+                "target": null,
+                "checkpoints": [
+                  {
+                    "step_index": 1,
+                    "prompt": "After the very first swap, which number sits at index 0?",
+                    "kind": "next_value",
+                    "expected_value": "1"
+                  }
+                ]
+              },
+              "goal_description": "Identify the value moved to index 0 after the first swap.",
+              "hint": "Compare 5 and 1.",
+              "explanation": "Because `5 - 1 > 0`, the two neighbors swap, putting `1` at index `0`."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb5-s3",
+              "prompt": "What does `[10, 2, 1].sort()` return in JavaScript?",
+              "code_snippet": "console.log([10, 2, 1].sort());",
+              "options": ["[1, 2, 10]", "[1, 10, 2]", "[10, 2, 1]", "TypeError"],
+              "correct_index": 1,
+              "hint": "Default `.sort()` converts elements to strings first.",
+              "explanation": "Lexicographically, `\"1\" < \"10\" < \"2\"`, so default `.sort()` yields `[1, 10, 2]`. Always pass `(a, b) => a - b` for numbers."
+            }
+          ]
+        },
+        {
+          "id": "jsb-destructuring-json",
+          "order_index": 2,
+          "title": "Destructuring, Spread & JSON",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb6-s1",
+              "title": "Unpack Data Cleanly",
+              "body_markdown": "Destructuring unpacks arrays or objects into local variables with optional defaults:\n```js\nconst { name, role = \"learner\" } = user;\n```\nUse `JSON.stringify(obj)` and `JSON.parse(str)` to serialize/deserialize plain data (functions and `undefined` properties are omitted).",
+              "visual_preview": "const next = { ...user, score: user.score + 10 };",
+              "key_takeaway": "`...` spread makes shallow copies cleanly when updating immutable state."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jb6-s2",
+              "prompt": "Parse a JSON string back into a JavaScript object.",
+              "template_segments": ["const data = JSON.", "(rawText);"],
+              "blanks": [{ "id": "fn", "answer": "parse" }],
+              "word_bank": ["parse", "decode", "load", "from"],
+              "hint": "The inverse of `JSON.stringify`.",
+              "explanation": "`JSON.parse()` converts valid JSON text into JS values; wrap it in `try/catch` for untrusted input."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb6-s3",
+              "prompt": "What is `role` after `const { role = \"guest\" } = { name: \"Ada\" };`?",
+              "code_snippet": "const { role = \"guest\" } = { name: \"Ada\" };",
+              "options": ["undefined", "null", "\"guest\"", "ReferenceError"],
+              "correct_index": 2,
+              "hint": "Destructuring defaults trigger when a property is `undefined`.",
+              "explanation": "Since `role` is absent (`undefined`), the default value `\"guest\"` is assigned."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mod-jsb-browser",
+      "order_index": 2,
+      "title": "Code Quality, Errors & Browser Basics",
+      "description": "Handle runtime errors gracefully, query the DOM, and respond to user events.",
+      "lessons": [
+        {
+          "id": "jsb-debugging-errors",
+          "order_index": 0,
+          "title": "Debugging & `try...catch`",
+          "estimated_minutes": 4,
+          "xp_reward": 20,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb7-s1",
+              "title": "Catching Runtime Errors Safely",
+              "body_markdown": "Wrap risky synchronous code (like `JSON.parse`) in **`try { ... } catch (err) { ... } finally { ... }`**. Every built-in `Error` provides `.name`, `.message`, and `.stack`.\n\nUse browser DevTools breakpoints or the `debugger;` statement to inspect live state instead of scattering `console.log` everywhere.",
+              "visual_preview": "try { return JSON.parse(raw); } catch (e) { return null; }",
+              "key_takeaway": "`finally` always runs — even if `try` or `catch` executes a `return` statement."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb7-s2",
+              "prompt": "Which block runs even when `try` executes `return 1;`?",
+              "code_snippet": "try { return 1; } catch { return 2; } finally { cleanup(); }",
+              "options": ["catch", "finally", "Neither", "Only on thrown errors"],
+              "correct_index": 1,
+              "hint": "Designed for guaranteed cleanup logic.",
+              "explanation": "`finally` always executes right before control leaves the `try/catch` construct."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jb7-s3",
+              "prompt": "Explicitly raise a custom `Error` when input is invalid.",
+              "template_segments": ["if (!email) ", " new Error(\"Email required\");"],
+              "blanks": [{ "id": "kw", "answer": "throw" }],
+              "word_bank": ["throw", "raise", "panic", "error"],
+              "hint": "Standard JS keyword for raising an exception.",
+              "explanation": "`throw new Error(...)` unwinds the call stack until caught by the nearest `try...catch`."
+            }
+          ]
+        },
+        {
+          "id": "jsb-dom-basics",
+          "order_index": 1,
+          "title": "DOM Tree & Querying Elements",
+          "estimated_minutes": 5,
+          "xp_reward": 25,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb8-s1",
+              "title": "Selecting & Updating Elements Safely",
+              "body_markdown": "The **DOM** represents HTML as a tree of nodes. Select elements using CSS selectors with `document.querySelector()` (first match) or `document.querySelectorAll()` (static `NodeList`).\n\nPrefer **`textContent`** over `innerHTML` for user-supplied strings so HTML tags are escaped automatically, preventing XSS attacks.",
+              "visual_preview": "const title = document.querySelector(\"h1\");\ntitle.textContent = \"Hello, DOM!\";",
+              "key_takeaway": "Use `el.classList.toggle(\"open\")` instead of overwriting `el.className`."
+            },
+            {
+              "type": "fill_in_blank",
+              "id": "jb8-s2",
+              "prompt": "Update an element's visible text safely without parsing HTML.",
+              "template_segments": ["heading.", " = userInput;"],
+              "blanks": [{ "id": "prop", "answer": "textContent" }],
+              "word_bank": ["textContent", "innerHTML", "outerHTML", "value"],
+              "hint": "Safest property for plain text updates.",
+              "explanation": "`textContent` inserts plain text literally without executing injected scripts or HTML."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb8-s3",
+              "prompt": "What does `document.querySelectorAll(\".card\")` return?",
+              "code_snippet": "const cards = document.querySelectorAll(\".card\");",
+              "options": [
+                "Only the first matching element",
+                "A static NodeList of all matching elements",
+                "A plain JSON string",
+                "A single boolean"
+              ],
+              "correct_index": 1,
+              "hint": "It's iterable with `forEach` and `for...of`, and does not auto-update on later DOM edits.",
+              "explanation": "`querySelectorAll` returns a static `NodeList` snapshot matching the CSS selector."
+            }
+          ]
+        },
+        {
+          "id": "jsb-events-forms",
+          "order_index": 2,
+          "title": "Events, Forms & Practice Drill",
+          "estimated_minutes": 6,
+          "xp_reward": 30,
+          "steps": [
+            {
+              "type": "concept_card",
+              "id": "jb9-s1",
+              "title": "Listening for User Actions",
+              "body_markdown": "Attach handlers with **`element.addEventListener(\"click\", handler)`** — unlike `onclick`, multiple listeners can coexist cleanly.\n\nInside form `submit` handlers, call **`event.preventDefault()`** to stop the browser from reloading the page so JS can handle validation or `fetch()`.",
+              "visual_preview": "form.addEventListener(\"submit\", (e) => {\n  e.preventDefault();\n  submitData();\n});",
+              "key_takeaway": "Pass `{ once: true }` to `addEventListener` when a handler should fire only once and auto-detach."
+            },
+            {
+              "type": "multiple_choice",
+              "id": "jb9-s2",
+              "prompt": "Which method stops a form's default page reload on submit?",
+              "code_snippet": "form.addEventListener(\"submit\", (e) => {\n  _____;\n});",
+              "options": [
+                "e.stopPropagation()",
+                "e.preventDefault()",
+                "e.cancel()",
+                "return true"
+              ],
+              "correct_index": 1,
+              "hint": "`stopPropagation` controls bubbling, whereas this cancels the browser's native action.",
+              "explanation": "`event.preventDefault()` cancels the default browser action (like navigating on form submit or link click)."
+            },
+            {
+              "type": "procedural_drill",
+              "id": "jb9-s3",
+              "template_id": "tpl-jsb-trace",
+              "difficulty": "beginner",
+              "question_count": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "drill_templates": [
+    {
+      "id": "tpl-jsb-bool",
+      "title": "JS Logic & Truthiness",
+      "family": "boolean_eval",
+      "difficulty": "beginner",
+      "topic": "js_logic",
+      "config": { "topic": "js_logic", "max_depth": 2 }
+    },
+    {
+      "id": "tpl-jsb-trace",
+      "title": "JS Loop Trace Sprint",
+      "family": "trace_output",
+      "difficulty": "beginner",
+      "topic": "js_loops",
+      "config": { "topic": "js_loops", "max_iters": 5 }
+    },
+    {
+      "id": "tpl-jsb-bigo",
+      "title": "JS Array Big-O Check",
+      "family": "complexity_bigo",
+      "difficulty": "beginner",
+      "topic": "js_arrays",
+      "config": { "topic": "js_arrays", "include_recursion": false }
+    }
+  ]
+}
